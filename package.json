@@ -1,0 +1,11 @@
+{
+  "name": "pulau-monok",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/sw.mjs",
+    "dev": "python3 -m http.server 5173 -d public",
+    "cek": "python3 tests/main.py"
+  }
+}

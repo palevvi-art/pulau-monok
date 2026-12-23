@@ -1,0 +1,5 @@
+// Pasang sebagai aplikasi, main tanpa internet, dan layar tetap menyala.
+const Pasang = { ajakan: null, ios: /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), sudah: matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); Pasang.ajakan = e; }); addEventListener('appinstalled', () => { Pasang.sudah = true; Pasang.ajakan = null; });
+addEventListener('load', () => setTimeout(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { }); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); }, 4000));
+const nyalakanLayar = () => { try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { } }; document.addEventListener('visibilitychange', () => { if (document.body.classList.contains('main')) nyalakanLayar(); });
