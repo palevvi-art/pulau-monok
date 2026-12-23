@@ -1,4 +1,4 @@
-package id.pulaumonok.app;
+package id.monoland.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -212,7 +212,7 @@ public class MainActivity extends Activity {
     private class Jembatan {
         @JavascriptInterface public void bagikan(String isi, String nama) {
             try {
-                File f = new File(BerkasProvider.folder(MainActivity.this), "laporan-pulau-monok.png");
+                File f = new File(BerkasProvider.folder(MainActivity.this), "laporan-monoland.png");
                 try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(isi, Base64.DEFAULT)); }
                 Uri u = BerkasProvider.uri(f);
                 Intent k = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

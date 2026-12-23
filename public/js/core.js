@@ -13,6 +13,8 @@ try { if (!Object.keys(localStorage).some(k => k.startsWith('monok-'))) for (con
 // data lama (versi 1) tetap terbaca: bintang, topi, dan catatan huruf ikut terbawa
 // tiap pemain punya simpanan sendiri di HP ini; pemain pertama memakai simpanan lama
 let PROFIL = { aktif: 0, list: [] }; try { const q = JSON.parse(localStorage.getItem('monok-profil') || 'null'); if (q && Array.isArray(q.list)) PROFIL = q; } catch (e) { }
+// nama lama yang ternyata terlarang tidak pernah ditampilkan: disebut Teman dan ditandai wajib diganti
+const sopankan = p => { if (p && KataLarang.cek(p.nama)) { let n = 'Teman', i = 1; while (PROFIL.list.some(q => q !== p && q.nama === n)) n = 'Teman ' + ++i; p.nama = n; p.ganti = true; } return p; }; PROFIL.list.forEach(sopankan);
 const AKU = () => PROFIL.list.find(p => p.id === PROFIL.aktif) || null, kunciS = (id = PROFIL.aktif) => id ? KEY + '-' + id : KEY, simpanProfil = () => { try { localStorage.setItem('monok-profil', JSON.stringify(PROFIL)); } catch (e) { } };
 const TEMA = [{ id: 'kebun', nama: 'Kebun', bio: 0, sun: '#c5ea6b', baju: 0x57b947 }, { id: 'laut', nama: 'Laut', bio: 1, sun: '#7fe3ee', baju: 0x1a8fd1 }, { id: 'angkasa', nama: 'Angkasa', bio: 2, sun: '#cdbcff', baju: 0x7a5bd6 }, { id: 'rimba', nama: 'Rimba dino', bio: 3, sun: '#ffc05c', baju: 0xe8742c }, { id: 'awan', nama: 'Negeri awan', bio: 4, sun: '#ffbfd9', baju: 0xe85a8c }, { id: 'robot', nama: 'Kota robot', bio: 5, sun: '#86efb9', baju: 0x2a9d8f }];
 const tema = () => { const p = AKU(); return p ? TEMA.find(t => t.id === p.tema) || null : null; }, bioKe = w => (w + (tema() ? tema().bio : 0)) % 6, pakaiTema = () => { const t = tema(); document.documentElement.style.setProperty('--sun', t ? t.sun : '#ffc928'); const g = t && t.id === 'angkasa'; Object.assign(BIO[2], g ? { nama: 'Planet Kristal', air: 0x1c1550 } : { nama: 'Gua Kristal', air: 0x2fd6d6 }); };
@@ -20,7 +22,7 @@ const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], stat: {},
 // simpanan rusak? pakai cadangan terakhir yang masih terbaca
 function muatS() {
   const k = kunciS(), baca = q => { try { const d = JSON.parse(localStorage.getItem(q) || 'null'); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } }, d = baca(k) || baca(k + '-cad');
-  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; delete S.mutu; delete S.kual; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!Array.isArray(S.stiker)) S.stiker = []; if (!S.hafal || typeof S.hafal !== 'object') S.hafal = {}; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
+  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; delete S.mutu; delete S.kual; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; S.gambar.forEach(g => { if (g && KataLarang.cek(g.nama, true)) g.nama = 'Monok'; }); if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!Array.isArray(S.stiker)) S.stiker = []; if (!S.hafal || typeof S.hafal !== 'object') S.hafal = {}; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
   if (d) try { localStorage.setItem(k + '-cad', JSON.stringify(S)); } catch (e) { }
 }
 muatS();
@@ -44,8 +46,9 @@ const hapusSemua = () => { clearTimeout(kotor); kotor = 0; try { indexedDB.delet
 const save = () => { if (kotor) return; const main = document.body.classList.contains('main') && G && !paused; kotor = setTimeout(() => main && window.requestIdleCallback ? requestIdleCallback(tulis, { timeout: 1500 }) : tulis(), main ? 3000 : 500); };
 addEventListener('pagehide', tulis); document.addEventListener('visibilitychange', () => { if (document.hidden) tulis(); });
 // kode pindah HP: seluruh simpanan sebagai teks, diperiksa sebelum dipakai
-const simpanKode = () => 'MONOK1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...S, mic: null, _p: AKU() ? { ...AKU(), foto: undefined } : undefined }))));
-function bacaKode(t) { try { const d = JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^(KIKO1|MONOK1)\./, '').replace(/\s/g, '')))), (k, v) => typeof v === 'string' ? v.replace(/[<>"'&`]/g, '') : v); if (d && d._p && !(typeof d._p.nama === 'string' && TEMA.some(t => t.id === d._p.tema) && Number.isFinite(d._p.umur))) delete d._p; if (d && d.kubi && !d.monok) { d.monok = d.kubi; delete d.kubi; } return d && typeof d === 'object' && Number.isFinite(d.maju) && Number.isFinite(d.bintang) && Array.isArray(d.monok) && d.monok.every(k => Number.isInteger(k) || typeof k === 'string') ? { ...AWAL(), ...d } : null; } catch (e) { return null; } }
+const buatKode = (s, p) => 'MONOK1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...s, mic: null, _p: p ? { ...p, foto: undefined } : undefined }))));
+const simpanKode = () => buatKode(S, AKU());
+function bacaKode(t) { try { const d = JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^(KIKO1|MONOK1)\./, '').replace(/\s/g, '')))), (k, v) => typeof v === 'string' ? v.replace(/[<>"'&`]/g, '') : v); if (d && d._p && !(typeof d._p.nama === 'string' && TEMA.some(t => t.id === d._p.tema) && Number.isFinite(d._p.umur))) delete d._p; if (d && d._p) sopankan(d._p); if (d && Array.isArray(d.gambar)) d.gambar.forEach(g => { if (g && KataLarang.cek(g.nama, true)) g.nama = 'Monok'; }); if (d && d.kubi && !d.monok) { d.monok = d.kubi; delete d.kubi; } return d && typeof d === 'object' && Number.isFinite(d.maju) && Number.isFinite(d.bintang) && Array.isArray(d.monok) && d.monok.every(k => Number.isInteger(k) || typeof k === 'string') ? { ...AWAL(), ...d } : null; } catch (e) { return null; } }
 // catat jawaban pertama tiap soal, untuk Catatan Orang Tua
 // kotak = jadwal ulang (Leitner): benar naik kotak dan jaraknya makin lama, salah kembali ke kotak 0
 const JARAK = [0, 1, 2, 4, 8, 16];
@@ -259,7 +262,7 @@ const A = {
     } if (me === this.id) this.cur = null;
   },
   bisu: false, redup(v, t) { if (S.musik && !this.bisu) this.mus.gain.setTargetAtTime(v, this.ctx.currentTime, t); },
-  // suara Monok: ocehan pendek dengan nada khas tiap Monok, tidak memotong suara Cimol
+  // suara Monok: ocehan pendek dengan nada khas tiap Monok, tidak memotong suara Oyen
   oceh(id, m) { const q = 'k_' + (m === undefined ? Math.floor(rnd(10)) : m), s = SUARA_A[q]; if (!this.buf || !this.buf[0] || !S.suara || !s) return; const h = typeof id === 'number' ? id : [...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0) & 255, 7), b = this.ctx.createBufferSource(), g = this.ctx.createGain(); b.buffer = this.buf[0]; b.playbackRate.value = .86 + (h * 7 % 11) / 11 * .5 + rnd(-.03, .03); g.gain.value = .8; b.connect(g); g.connect(this.vo); b.start(0, s[0], s[1]); },
   coin(n = 0) { this.nada('koin', PENTA[n % 11] - 5, .6); getar(8); }, ok() { this.s('benar', { acak: 0 }); getar([12, 30, 18]); }, no() { this.s('salah', { acak: 0, v: .8 }); getar(35); },
   hop() { this.s('lompat', { v: .7 }); }, land() { this.s('mendarat', { v: .8 }); getar(10); }, tap() { this.s('ketuk'); getar(6); }, whoosh() { this.s('desir'); }, tut() { this.s('tut', { acak: 0 }); }, chug() { this.s('chug', { acak: .12 }); }, win() { this.s('menang', { acak: 0 }); this.sorak(.5); getar([20, 40, 20, 40, 60]); },
@@ -285,8 +288,11 @@ let teksLama = null; const contohTeks = () => { const o = mesh(geo('p1', () => n
 // contoh tiap jenis bahan: tembus pandang, menyala, dan tulisan. Merakitnya bisa membekukan layar sampai satu detik di Windows, jadi dilakukan di balik tirai
 const bahanUmum = () => [kotak(.1, .1, .1, M(0xffffff, { transparent: true, opacity: .5 }), 0, -50, 0), kotak(.1, .1, .1, M(0xffffff), 0, -50, 0), kotak(.1, .1, .1, KACA, 0, -50, 0), vm('contohnyala', .1, v => v.box(0, 0, 0, 1, 1, 1, 0xffffff + NYALA)), contohTeks()], KACA = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55 });
 const SC = {}; // diisi peta, baca, nulis, ngaji, ucap, tanding, telur, taman, studio
+// acak urutan suku kata sampai deretannya tidak terbaca sebagai kata kasar
+const acakAman = (a, t = s => s) => { let o = a; for (let i = 0; i < 40; i++) { o = shuffle(a); if (!KataLarang.cek(o.map(t).join(''))) break; } return o; };
+let terakhir = ['peta']; // adegan yang sedang dimainkan, dipakai tombol Ulangi dari awal
 async function go(name, arg) {
-  if (busy) return; busy = true; const w = $('#wipe'); w.className = 'on'; A.whoosh();
+  if (busy) return; if (!SC[name]) { name = 'peta'; arg = undefined; } terakhir = [name, arg]; busy = true; const w = $('#wipe'); w.className = 'on'; A.whoosh();
   await new Promise(r => setTimeout(r, G ? 430 : 30));
   const old = G; A.id++; FX.list = []; FX.m = null; if (old) { old.scene.traverse(o => { if (o.geometry && o.geometry.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); old.exit && old.exit(); }
   bend.value = 0; $('#hud').innerHTML = ''; $('#modal').hidden = true; paused = false; document.body.dataset.s = name;

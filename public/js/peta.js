@@ -29,7 +29,7 @@ SC.peta = arg => {
     if (st) for (let q = 0; q < 3; q++) { const b_ = q < st ? bintang() : vm('bintang0', .09, v => bintangV(v, -4, -1, 0xc4ccd8)); at(b_, (q - 1) * .52, .3, bos ? 1.35 : 1.08, .52); b_.rotation.x = -.6; g.add(b_); }
     const h = new THREE.Mesh(geo('hit', () => new THREE.SphereGeometry(1.25, 8, 6)), new THREE.MeshBasicMaterial({ visible: false })); h.position.y = .7; h.userData.n = n; g.add(h); sc.add(g); return { g, ig, h, n, L, buka, kini };
   });
-  const di = clamp(S.maju - 1 - w * PER, 0, PER - 1), K = Cimol(); let pos = W0 === w ? di : 0; at(K.g, P[pos].x, .4, P[pos].z + .1, .78); sc.add(K.g);
+  const di = clamp(S.maju - 1 - w * PER, 0, PER - 1), K = Oyen(); let pos = W0 === w ? di : 0; at(K.g, P[pos].x, .4, P[pos].z + .1, .78); sc.add(K.g);
   // Monok yang sudah jadi teman berkeliaran di pulaunya
   const kb = []; if (w < 6) for (let i = 0; i < 4; i++) { const id = monokDunia(w, i); if (!S.monok.includes(id) || id === S.teman) continue; const k = Monok(id, .62), q = pick(kos.filter(p => jarak(p[0], p[2]) > 1.5 && p[2] > -6)) || [0, 0, 9]; at(k.g, q[0] + .7, 0, q[2] + .5); k.tuju = null; k.tidur = rnd(1, 5); sc.add(k.g); kb.push(k); }
   const tm = S.teman !== null ? Monok(S.teman, .55) : null; if (tm) { tm.g.position.copy(K.g.position).add(V(.95, -.38, .75)); sc.add(tm.g); } let jalan = false, idle = 0, camT = 0, sx = 0, diam = 0;
@@ -40,7 +40,7 @@ SC.peta = arg => {
   };
   return {
     scene: sc, cam, k: K, w, ke, nodes: nd_,
-    start() { A.music('peta'); UI.peta(w, W0); if (waktuHabis() && document.body.classList.contains('main')) { UI.istirahat(); return; } tween(1.3, t => { camT = t; }, E.io); if (S.tumbuh && A.ctx) { wait(.8).then(() => S.tumbuh && go('tumbuh', S.tumbuh)); return; } if (A.ctx) A.say(tamu ? 'u_tamu' : 'u_peta'); if (sapa && AKU()) { UI.toast('Halo, ' + AKU().nama + '! Ayo main!'); sapa = false; } },
+    start() { A.music('peta'); UI.peta(w, W0); if (waktuHabis() && document.body.classList.contains('main')) { UI.istirahat(); return; } tween(1.3, t => { camT = t; }, E.io); if (S.tumbuh && A.ctx) { wait(.8).then(() => S.tumbuh && go('tumbuh', S.tumbuh)); return; } if (A.ctx) A.say(tamu ? 'u_tamu' : 'u_peta'); if (sapa && AKU() && document.body.classList.contains('main')) { UI.toast('Halo, ' + AKU().nama + '! Ayo main!'); sapa = false; } },
     down(x) { sx = x; idle = diam = 0; UI.jari(false); },
     up(x, y, dx, dy) {
       if (jalan) return; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) return UI.geserDunia(w - Math.sign(dx)); const r = cast(x, y); if (r.intersectObject(K.g, true)[0]) { A.hop(); K.squash(.6); }

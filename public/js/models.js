@@ -1,4 +1,4 @@
-// Semua model balok: Cimol, topi, 20 Monok, benda untuk kata, dan isi dunia. Semuanya karakter ciptaan sendiri.
+// Semua model balok: Oyen, topi, 20 Monok, benda untuk kata, dan isi dunia. Semuanya karakter ciptaan sendiri.
 const DK = 0x23262f, PTH = 0xffffff, PK = 0xff9d9d;
 const mata = (v, x, y, z) => { v.box(x, y, z, 2, 3, 1, DK); v.set(x, y + 2, z, PTH + NYALA); }; // panggil dalam mode sym
 const bintangV = (v, y0, z, c, d = 2) => ['....11....', '....11....', '...1111...', '1111111111', '.11111111.', '..111111..', '..111111..', '.111..111.', '.11....11.'].forEach((r, j) => [...r].forEach((q, i) => { if (q === '1') v.box(i - 5, y0 + 8 - j, z, 1, 1, d, c); }));
@@ -15,7 +15,7 @@ const TOPI = [
   { id: 'astro', nama: 'Helm tambang', harga: 260, f: v => { v.rb(-6, -1, -6, 12, 4, 12, 0xffb01f); v.box(-6, -1, 5, 12, 1, 3, 0xf39a0b).box(-2, 1, 6, 4, 3, 1, 0xdfe8ef).box(-1, 1, 7, 2, 2, 1, 0xfff6c0 + NYALA); } }
 ];
 
-function Cimol() {
+function Oyen() {
   const O = 0xf79a3e, C = 0xfff1dc, D = 0xd9742a, s = .1, g = grp(), b = grp(); g.add(b);
   const body = vm('kk-b', s, v => { v.rb(-4, 3, -3, 8, 8, 6, O); v.box(-2, 4, 3, 4, 5, 1, C).box(-4, 10, -3, 8, 1, 6, 0x159a8c).box(1, 6, 3, 2, 5, 1, 0x159a8c).box(1, 6, 4, 2, 2, 1, 0x0f7d72); });
   const head = grp(); head.position.set(0, 1.55, 0);

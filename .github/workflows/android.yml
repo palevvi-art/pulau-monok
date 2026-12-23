@@ -24,7 +24,7 @@ jobs:
           ls -la app/build/outputs/apk/debug app/build/outputs/bundle/release
       - uses: actions/upload-artifact@v5
         if: matrix.api == 35
-        with: { name: pulau-monok-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: monoland-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
       - uses: actions/upload-artifact@v5
         if: always() && matrix.api == 35
         with: { name: lint, path: android/app/build/reports/lint-results-debug.txt, if-no-files-found: ignore }

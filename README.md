@@ -1,4 +1,4 @@
-# Pulau Monok
+# Monoland
 
 Game 3D di browser untuk anak TK sampai SD: latihan membaca, menulis, dan mengaji.
 
@@ -23,13 +23,14 @@ npm run dev     # buka http://localhost:5173
 | --- | --- |
 | `public/js/core.js` | render, suara, simpanan, partikel |
 | `public/js/data.js` | kata, kalimat, cerita, hijaiyah, dan susunan level |
-| `public/js/models.js`, `anak.js` | model balok Cimol, Monok, benda, dan tema |
+| `public/js/models.js`, `anak.js` | model balok Oyen, Monok, benda, dan tema |
 | `public/js/baca.js`, `nulis.js`, `ngaji.js`, `ucap.js`, `tanding.js` | permainan |
 | `public/js/peta.js`, `taman.js`, `studio.js`, `telur.js` | peta, taman, gambar jadi Monok, telur |
 | `public/js/ui.js` | tampilan, profil, menu orang tua |
 | `public/audio` | suara dan musik; peta potongannya di `js/suara-map.js` |
 | `tools/sw.mjs` | pembuat service worker, dijalankan Vercel saat build |
 | `tests/android.py` | meniru aplikasi Android: tanpa internet, tombol kembali, mikrofon, dan bagikan laporan |
+| `tests/temuan.py` | temuan user testing: ulangi, jalur lari, nama terlarang, suku kata aman, dan pindah alamat |
 | `tests/baru.py` | mengecek hitung, tamu, stiker, hafalan, rekaman, dan laporan |
 | `tests/main.py` | bot yang memainkan level otomatis (butuh Python dan Playwright) |
 
@@ -50,3 +51,7 @@ Proyeknya ada di folder `android`. Berkas gamenya diambil langsung dari `public`
 1. Di Android Studio, buka folder `android` (bukan folder induknya), lalu tunggu sinkronisasi selesai.
 2. Sambungkan HP dengan USB debugging menyala, lalu tekan Run. Untuk APK tes: menu Build, Build APK(s).
 3. Untuk Play Store: naikkan `versionCode` di `android/app/build.gradle`, lalu menu Build, Generate Signed App Bundle. Simpan berkas kunci dan sandinya di tempat aman, jangan dimasukkan ke repo ini.
+
+## Kamus kata terlarang
+
+Daftarnya ada di `tools/kata-terlarang.txt`. Setelah mengubahnya, jalankan `node tools/kata.mjs` untuk memperbarui `public/js/kata.js`.

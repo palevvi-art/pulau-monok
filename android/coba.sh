@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pasang APK tes di emulator atau HP yang tersambung, jalankan, lalu simpan foto layar dan catatan galatnya ke folder hasil.
 set -u
-P=id.pulaumonok.app; mkdir -p hasil; foto() { adb exec-out screencap -p > "hasil/$1.png"; }
+P=id.monoland.app; mkdir -p hasil; foto() { adb exec-out screencap -p > "hasil/$1.png"; }
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb shell settings put secure immersive_mode_confirmations confirmed # pesan sekali pakai dari Android, menutupi layar saat dites
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | tee hasil/mulai.txt; sleep 40; foto 1-judul

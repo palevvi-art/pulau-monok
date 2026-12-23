@@ -42,7 +42,7 @@ async def jalan():
         n = await pg.evaluate("async()=>{S.stat={'baca bola':[3,0],'baca da':[1,3],'ngaji dal':[4,1],'ngaji ro':[1,2],'tulis b':[2,0],'hitung 3 + 2':[1,2],'hitung sampai 5':[3,0]};S.hari[hariIni()]=4;const b=await gambarLaporan();const f=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<f.length;i+=8192)s+=String.fromCharCode(...f.subarray(i,i+8192));return btoa(s)}"); import base64; open(f'{HASIL}/laporan.png', 'wb').write(base64.b64decode(n)); cek('laporan jadi gambar', len(n) > 50000)
         await pg.evaluate('UI.close();UI.ortu()'); await pg.wait_for_timeout(200); async_dl = pg.expect_download(timeout=8000)
         async with async_dl as d: await pg.click('#oLapor')
-        cek('laporan bisa diunduh', (await d.value).suggested_filename == 'laporan-pulau-monok.png')
+        cek('laporan bisa diunduh', (await d.value).suggested_filename == 'laporan-monoland.png')
         d = await pg.evaluate('bacaKode(simpanKode())'); cek('kode pindah HP membawa stiker dan hafalan', len(d['stiker']) == 2 and len(d['hafal']) == 12)
         await b.close()
 nyalakan(); asyncio.run(jalan()); print('error:', [e for e in ERR if '404' not in e][:5]); raise SystemExit(1 if gagal or [e for e in ERR if '404' not in e] else 0)

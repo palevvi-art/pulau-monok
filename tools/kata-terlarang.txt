@@ -1,0 +1,51 @@
+# Kamus kata terlarang untuk nama pemain dan nama Monok. Isinya memang kasar, karena itulah yang disaring.
+# Setelah mengubah berkas ini, jalankan: node tools/kata.mjs
+# Sebagian daftar disaring dari abaron/bad-words dan indonesian-badwords (MIT, lihat folder lisensi).
+#
+# [akar] ditolak di mana pun letaknya, juga saat disambung, dipisah spasi, atau diselipi angka
+# [kata] ditolak hanya kalau berdiri sendiri (boleh berakhiran -ku, -mu, -nya, -lu), supaya nama asli seperti Gilang atau Asuka lolos
+# [suci] hanya ditolak untuk nama Monok; nama anak seperti Muhammad tetap boleh
+
+[akar]
+# kelamin dan seksual
+kontol kontl kntol kntl kntul konthol kontil memek memex mmek jembut jmbut jembot ngentot ngentod ngntot entot ngewe ewean peler pelir titit tytyd toket tetek nenen pukimak pukimai kimak cukimai cukimay
+bokep colmek sangean lonte jablay jablai pelacur bispak bencong banci sodomi porno penis vagina dildo sperma orgasme masturbasi onani perkosa cabul mesum bugil telanjang ngaceng ngocok
+pantat selangkangan payudara kelamin klitoris jilmek tobrut gigolo germo mucikari ngentu kenthu kenthot tempik heunceut kanjut sempak kancut kondom coblos pepek bersetubuh senggama setubuh ngesex ngeseks
+lotnok gnijna
+# makian
+anjing anjink anjeng anjrit anying jancok jancuk jancok dancok dancuk bajingan bajingn bangsat bangsad bgsat bangke bangkai keparat brengsek berengsek bedebah biadab goblok goblog guoblok tolol bodoh dungu idiot kampret kampang
+babingepet kunyuk monyet sontoloyo ndasmu matamu bacot sundal laknat jahanam kehed belegug sialan mampus ngehe budek budeg
+# hinaan fisik dan SARA
+gembrot pesek dekil kadrun nigger nigga teroris hitler 
+# 
+iblis dajjal kuntilanak genderuwo gendruwo pocong tuyul dedemit lucifer
+# menjijikkan
+kentut kencing cepirit 
+# bahaya
+narkoba bunuh
+# inggris
+fuck phuck bullshit bitch pussy asshole bastard whore slut penis vagina porn boobs horny faggot retard blowjob
+
+[kata]
+# kelamin dan seksual
+pler plr mmk kont kntt itil sange silit pentil puki pantek pntk coli crot ewe ngew memeq maho homo lesbi lesbian gay bool bol burit bokong turuk gawuk sepong puting zakar mani peju pejuh seks sex sexy seksi anal anus cunt cum cock dick tits titties boob nude rape zina hamil haid gundik selir pecun perek pelakor bondon lendir desah becek rahim testis zob
+# makian
+anjg anjng ajg ajig njing njg anjir anjay anjas asu asuu cok cuk babi bgst bngst bajing monyong celeng nyet bego begok dongo dongok gila jalang sinting edan gendeng sarap gelo tai taik tae congor cocot perek modar haram sampah hina kere jelek kampungan norak
+goblk gblk tll jnck ancok ancuk fk fuk shit wtf ass arse damn hell
+binatang anjingan kunyuk 
+# hinaan fisik dan SARA
+autis negro gendut item cebol kerdil buta tuli bisu tuna pincang cacat sipit keling botak burik bopeng tonggos cina cino aseng kafir murtad cebong jawir negro nazi pki komunis yahudi gembel miskin bencongan udik bopung ompong
+# setan
+setan satan demon devil siluman demit kunti hantu memedi leak jin santet neraka pocongan
+# anggota tubuh
+dada susu tubuh badan kepala rambut jidat dahi mata alis hidung mulut bibir lidah leher ketek ketiak perut puser udel pinggang paha dengkul lutut betis kaki tangan jari kuku tulang usus otak darah daging kulit jempol tumit punggung bahu siku telinga kuping rahang janggut kumis bulu
+# menjijikkan
+berak muntah jamban feses ingus tinja congek eek ek ee pup pipis pee poop poo kotoran tokai tahi upil umbel ingusan ludah iler ilernya jigong nanah kutil kurap panu kudis koreng borok dahak lendir belek daki bau busuk bangkai belatung kecoa wc toilet jerawat bisul ketombe
+# bahaya
+ganja sabu sabusabu judi slot gacor togel mayat mati mampus bom
+
+[suci]
+allah tuhan nabi rasul rasulullah muhammad muhamad mohammad mohamed yesus jesus quran alquran injil malaikat jibril isa musa ibrahim ismail ishak yakub yusuf ayub harun daud sulaiman ilyas yunus zakaria yahya adam idris nuh hud saleh luth syuaib buddha budha krishna siwa wisnu brahma
+
+[suci-semua]
+allah tuhan rasulullah

@@ -39,5 +39,5 @@ function hiasTema(sc) {
 }
 function gerakLangit(sc, T) { for (const o of sc.userData.terbang || []) { const u = o.userData; if (u.w === 'pesawat' || u.w === 'helikopter') o.position.x = (u.x + T * 2.2 + 40) % 80 - 40; if (u.w === 'planet') o.rotation.y = T * .3; if (u.w !== 'pelangi') o.position.y = u.y + Math.sin(T * .8 + u.f) * .7; } }
 // gambar pemain = Monok yang sedang menemaninya
-const fotoAku = () => S.teman !== null ? fotoMonok(S.teman) : thumb('hat' + S.topi, () => Cimol().g), fotoPemain = p => p.id === PROFIL.aktif ? fotoAku() : p.foto || thumb('hatnone', () => { const o = S.topi; S.topi = 'none'; const k = Cimol(); S.topi = o; return k.g; });
+const fotoAku = () => S.teman !== null ? fotoMonok(S.teman) : thumb('hat' + S.topi, () => Oyen().g), fotoPemain = p => p.id === PROFIL.aktif ? fotoAku() : p.foto || thumb('hatnone', () => { const o = S.topi; S.topi = 'none'; const k = Oyen(); S.topi = o; return k.g; });
 const AWALMONOK = [20, 22, 21]; // pilihan Monok pertama

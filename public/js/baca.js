@@ -13,7 +13,7 @@ const bayanganBulat = (n = 40) => {
 const BYG = { coin: .75, syl: 1.9, peti: 1.9, log: 2.3, jeli: 1.7, magnet: 1.3, roket: 1.3 };
 SC.baca = n => {
   const L = level(n), b = BIO[L.bio], sc = new THREE.Scene(), cam = mkCam(52, 56), byg = bayanganBulat(); langitDunia(sc, b, 34, 84).castShadow = false; sc.add(byg.m); bend.value = .0022;
-  const LX = 2.1, K = Cimol(); K.g.rotation.y = Math.PI; K.mode = 'run'; sc.add(K.g); const tm = S.teman !== null ? Monok(S.teman, .5) : null; if (tm) { tm.g.rotation.y = Math.PI; tm.mode = 'run'; sc.add(tm.g); }
+  const LX = 2.1, K = Oyen(); K.g.rotation.y = Math.PI; K.mode = 'run'; sc.add(K.g); const tm = S.teman !== null ? Monok(S.teman, .5) : null; if (tm) { tm.g.rotation.y = Math.PI; tm.mode = 'run'; sc.add(tm.g); }
   // jalan balok: pola berulang tiap dua balok, jadi cukup digeser
   const v = new Vox(); for (let z = -96; z < 14; z++) { for (let x = -3; x < 3; x++) v.set(x, -1, z, b.jalur[Math.floor((x + 3) / 2)][(x + z) & 1]); for (const x of [-4, 3]) { v.set(x, -1, z, b.tanah[0]); v.set(x, 0, z, z & 1 ? 0xffffff : b.top[0]); } if ((z & 3) === 0) for (let x = -4; x < 4; x++) v.set(x, -2, z, b.tanah[1]); }
   const road = voxOwn(v, 1.05); sc.add(road); let geser = 0;
@@ -21,13 +21,13 @@ SC.baca = n => {
   /* aturan main */
   const words = pilihBelajar(kataDunia(L.cw), k => 'baca ' + k.w, L.jumlahKata), all = [...new Set(kataDunia(L.cw).flatMap(k => k.s))];
   let wi = 0, si = 0, first = true, bersih = 0, soal = 0, dapat = 0, lane = 0, y = 0, vy = 0, sp = 0, spT = L.laju, things = [], next = 20, state = 'intro', combo = 0, stun = 0, seq = 0, isi = 0, salahKata = 0, pakai = false, magnet = 0, terbang = 0, lgk = 0, tahan = 0, busur = null, cy = 0;
-  /* lompatan trampolin: tinggi dan lama di udara tetap, bintangnya digantung persis di lintasan Cimol */ const TV = 14.6, TG = 15.5, TD = 2 * TV / TG, NB = 10, ty = t => TV * t - TG / 2 * t * t, tb = i => TD * (i + 1.1) / (NB + 1.2);
+  /* lompatan trampolin: tinggi dan lama di udara tetap, bintangnya digantung persis di lintasan Oyen */ const TV = 14.6, TG = 15.5, TD = 2 * TV / TG, NB = 10, ty = t => TV * t - TG / 2 * t * t, tb = i => TD * (i + 1.1) / (NB + 1.2);
   words.forEach(k => thumb(k.w, () => benda(k.w)));
   const word = () => words[wi], syl = () => word().s[si], snd = i => 's_' + word().a[i];
   const add = (o, l, z, type, ex = {}) => { o.position.set(l * LX, o.position.y, z); sc.add(o); things.push({ o, l, type, ...ex }); return o; };
   const COL = [0xff6f59, 0x2ec4b6, 0x5a8dff, 0xffb01f, 0xe86fb0];
   function gate(z) {
-    const ok = syl(), beda = all.filter(s => s !== ok), mirip = beda.filter(s => s[0] === ok[0] || s.slice(1) === ok.slice(1)), jauh = beda.filter(s => !mirip.includes(s)), m = L.r < .8 ? [...shuffle(jauh), ...mirip] : [...shuffle(mirip), ...shuffle(jauh)], N = L.pilihan, ls = shuffle([-1, 0, 1]).slice(0, N), id = ++seq, cs = shuffle(COL);
+    const ok = syl(), beda = all.filter(s => s !== ok), mirip = beda.filter(s => s[0] === ok[0] || s.slice(1) === ok.slice(1)), jauh = beda.filter(s => !mirip.includes(s)), m = L.r < .8 ? [...shuffle(jauh), ...mirip] : [...shuffle(mirip), ...shuffle(jauh)], N = L.pilihan, jl = shuffle([-1, 0, 1]).slice(0, N).sort((a, b) => a - b), ur = acakAman([ok, ...m.slice(0, N - 1)].map((t, i) => ({ t, i })), o => o.t), ls = ur.map(o => o.i).reduce((o, i, k) => { o[i] = jl[k]; return o; }, []), id = ++seq, cs = shuffle(COL);
     ls.forEach((l, i) => { const t = i ? m[i - 1] : ok, g = grp(sukuV(cs[i])), x = textMesh(t, t.length > 3 ? 1.3 : 1.25, LATIN); x.position.z = .63; g.add(x); g.position.y = 1.1; add(g, l, z, 'syl', { t, id, ok: !i, tukar: L.r >= 2.6 }); }); first = true; soal++;
   }
   const koin = (l, z, y = .8, ex) => { const s = grp(bintang()); s.position.y = y; add(s, l, z, 'coin', ex); };
@@ -55,12 +55,12 @@ SC.baca = n => {
   function finish() {
     state = 'finish'; magnet = 99; UI.clearCard(); add(grp(garisV()), 0, -42, 'gate'); for (let i = 0; i < 6; i++) for (const l of [-1, 0, 1]) { const s = grp(bintang()); s.position.y = .8; add(s, l, -14 - i * 3.4, 'coin'); }
   }
-  const setLane = l => { l = clamp(l, -1, 1); if (l !== lane) { lane = l; A.s('geser'); } }, hop = () => { if (y <= .01 && state !== 'end' && !terbang) { vy = 8.6; K.mode = 'jump'; A.hop(); K.squash(1.2); } };
+  const setLane = l => { l = clamp(l, lane - 1, lane + 1); l = clamp(l, -1, 1); /* selalu lewat jalur sebelahnya, tidak loncat dua jalur */ if (l !== lane) { lane = l; A.s('geser'); } }, hop = () => { if (y <= .01 && state !== 'end' && !terbang) { vy = 8.6; K.mode = 'jump'; A.hop(); K.squash(1.2); } };
   return {
     scene: sc, cam, dbg: () => ({ state, wi, si, things, lane, y, busur, terbang }), setLane, paksa: e => { const r = Math.random; let k = 0; Math.random = () => k++ ? r() : e; fill(); Math.random = r; },
     panas: () => [garisV(), bintang(), petiKayu(), trampolinV(), roketV(), magnetV(), vm('batang', .16, BATANG), vm('jeli', .13, JELI), ...COL.map(sukuV), ...words.map(k => benda(k.w)), ...all.flatMap(s => [textMesh(s, 1, LATIN)])],
     start() { A.music('lari'); UI.game('baca', L); if (L.n < 3) UI.tip(); A.say('u_bism'); wait(1.9).then(begin); },
-    // geser atau ketuk jalur untuk pindah, geser ke atas atau ketuk jalur sendiri untuk lompat
+    // geser atau ketuk jalur untuk pindah satu jalur, geser ke atas atau ketuk jalur sendiri untuk lompat
     down() { pakai = false; },
     move(x, y0) { if (pakai) return; const dx = x - PT.x, dy = y0 - PT.y; if (dy < -34 && -dy > Math.abs(dx)) { pakai = true; hop(); } else if (Math.abs(dx) > 26) { pakai = true; setLane(lane + Math.sign(dx)); } },
     up(x) { if (pakai) return; const n = x / W, l = n < .36 ? -1 : n > .64 ? 1 : 0; if (l === lane) hop(); else setLane(l); },
@@ -79,7 +79,7 @@ SC.baca = n => {
         const t = things[i], o = t.o; if (!o.parent) { things.splice(i, 1); continue; } o.position.z += d; const z = o.position.z, dx = Math.abs(K.g.position.x - o.position.x);
         if (t.type === 'coin') { o.rotation.y += 3 * dt; if (busur && t.busur === busur.id) { o.position.z = -sp * (t.tb - busur.t); if (o.position.z > -5) o.position.x = damp(o.position.x, K.g.position.x, 10, dt); } else if (t.rk && z > -5) o.position.x = damp(o.position.x, K.g.position.x, 10, dt); else if (magnet && z > -13 && z < 1) { o.position.x = damp(o.position.x, K.g.position.x, 9, dt); o.position.y = damp(o.position.y, y + .9, 9, dt); } if (Math.abs(o.position.z) < .9 && Math.abs(K.g.position.x - o.position.x) < 1.3 && Math.abs(y + .9 - o.position.y) < 1.75) { A.coin(combo++); addStar(1); dapat++; FX.burst(o.position, 4, 0xffd23f, 3, .1); o.removeFromParent(); things.splice(i, 1); continue; } }
         else if (t.type === 'syl') {
-          o.position.y = 1.1 + Math.sin(T * 3 + t.l) * .08; if (t.tukar && z > -34) { const g = things.filter(q => q.id === t.id && q.type === 'syl'); g.forEach(q => { q.tukar = false; }); if (g.length > 1) { const [p, q] = shuffle(g), a = p.o.position.x, c = q.o.position.x; A.whoosh(); [p.l, q.l] = [q.l, p.l]; tween(.55, e => { p.o.position.x = lerp(a, c, e); q.o.position.x = lerp(c, a, e); }, E.io); } }
+          o.position.y = 1.1 + Math.sin(T * 3 + t.l) * .08; if (t.tukar && z > -34) { const g = things.filter(q => q.id === t.id && q.type === 'syl'); g.forEach(q => { q.tukar = false; }); if (g.length > 1) { const aman = shuffle(g.flatMap((p, i) => g.slice(i + 1).map(q => [p, q]))).find(([p, q]) => !KataLarang.cek([...g].sort((a, b) => (a === p ? q.l : a === q ? p.l : a.l) - (b === p ? q.l : b === q ? p.l : b.l)).map(o => o.t).join(''))); if (aman) { const [p, q] = aman, a = p.o.position.x, c = q.o.position.x; A.whoosh(); [p.l, q.l] = [q.l, p.l]; tween(.55, e => { p.o.position.x = lerp(a, c, e); q.o.position.x = lerp(c, a, e); }, E.io); } } }
           if (z > -.6 && z < 1 && dx < 1.05) { terbang = 0; ambil(t); } else if (z > 1.2) { t.type = 'gone'; if (!things.some(q => q.id === t.id && q.type === 'syl') && state === 'run') { next = 12; soal--; A.say(snd(si)); } }
         }
         else if (t.type === 'peti' && Math.abs(z) < .7 && dx < 1 && y < 1.2) { A.s('hancur'); guncang(.16); FX.burst(V(o.position.x, .8, 0), 20, [0xd9a05f, 0x9a6238, 0xffd23f], 6, .24); o.removeFromParent(); things.splice(i, 1); for (let q = 0; q < 2; q++) { addStar(1); dapat++; wait(q * .08).then(() => A.coin(combo++)); } K.squash(1.2); continue; }

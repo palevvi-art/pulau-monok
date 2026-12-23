@@ -34,7 +34,7 @@
         </activity>
         <provider
             android:name=".BerkasProvider"
-            android:authorities="id.pulaumonok.app.berkas"
+            android:authorities="id.monoland.app.berkas"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

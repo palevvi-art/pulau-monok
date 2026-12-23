@@ -1,10 +1,10 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'id.pulaumonok.app'
+    namespace 'id.monoland.app'
     compileSdk 36
     defaultConfig {
-        applicationId 'id.pulaumonok.app' // tidak bisa diganti lagi setelah terbit di Play Store
+        applicationId 'id.monoland.app' // tidak bisa diganti lagi setelah terbit di Play Store
         minSdk 26
         targetSdk 36
         versionCode 1      // naikkan satu setiap kali mengunggah versi baru

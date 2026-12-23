@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Pulau Monok</string>
+    <string name="app_name">Monoland</string>
     <string name="pilih_gambar">Ambil gambar</string>
     <string name="bagikan">Bagikan laporan</string>
-    <string name="webview_lama">Pulau Monok butuh Android System WebView yang lebih baru. Perbarui dulu lewat Play Store, ya.</string>
+    <string name="webview_lama">Monoland butuh Android System WebView yang lebih baru. Perbarui dulu lewat Play Store, ya.</string>
 </resources>

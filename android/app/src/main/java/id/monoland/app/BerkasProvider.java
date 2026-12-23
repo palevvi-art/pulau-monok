@@ -1,4 +1,4 @@
-package id.pulaumonok.app;
+package id.monoland.app;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -13,7 +13,7 @@ import java.io.FileNotFoundException;
 
 /** Meminjamkan satu berkas sementara (gambar laporan, foto kamera) ke aplikasi yang dipilih orang tua. */
 public class BerkasProvider extends ContentProvider {
-    static final String ALAMAT = "id.pulaumonok.app.berkas";
+    static final String ALAMAT = "id.monoland.app.berkas";
 
     static File folder(Context c) {
         File d = new File(c.getCacheDir(), "berbagi");
