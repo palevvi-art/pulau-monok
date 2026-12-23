@@ -264,7 +264,8 @@ public class MainActivity extends Activity {
         });
     }
 
-    @SuppressWarnings("deprecation") @Override public void onBackPressed() { mundur(); } // Android 12 ke bawah
+    // Android 12 ke bawah; Android 13 ke atas memakai OnBackInvokedCallback yang didaftarkan di onCreate
+    @SuppressLint("GestureBackNavigation") @SuppressWarnings("deprecation") @Override public void onBackPressed() { mundur(); }
 
     @Override protected void onPause() { super.onPause(); if (web != null) web.onPause(); }
     @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); penuh(); }
