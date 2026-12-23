@@ -4,6 +4,8 @@ set -u
 P=id.monoland.app; mkdir -p hasil; foto() { adb exec-out screencap -p > "hasil/$1.png"; }
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb shell settings put secure immersive_mode_confirmations confirmed # pesan sekali pakai dari Android, menutupi layar saat dites
+adb shell settings put global hide_error_dialogs 1 # pesan "Pixel Launcher tidak merespons" dari emulator yang lambat, bukan dari game
+adb shell input keyevent HOME; sleep 5
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | tee hasil/mulai.txt; sleep 40; foto 1-judul
 python3 -m pip install -q websocket-client || true
 PID=$(adb shell pidof $P | tr -d '\r'); adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
