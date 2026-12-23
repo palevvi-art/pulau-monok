@@ -95,6 +95,6 @@ body:not(.main) #stars,body:not(.main) #hud{visibility:hidden}
 #galat{position:fixed;inset:0;z-index:50;background:#1c2b45;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;font:700 20px/1.4 Andika,system-ui,sans-serif}#galat p{margin:0;max-width:320px}#galat button{min-height:60px;padding:0 28px;background:#ff6b4a;color:#fff;font:700 20px Andika,system-ui,sans-serif}
 .kaki{display:flex;gap:18px;justify-content:center}.kaki a{color:#fff;font-size:15px;min-height:44px;display:grid;place-items:center;text-shadow:0 1px 0 #143a6e}
 .mulai{display:grid;gap:16px;justify-items:center}#pasang{min-height:52px;padding:0 22px 6px;background:#fff;color:var(--ink);font:400 18px Bungee;clip-path:var(--k);box-shadow:inset 0 -6px 0 #0000002b}#pasang[hidden]{display:none}#modal{z-index:9}.langkah{margin:12px 0 4px;padding-left:26px;display:grid;gap:10px;font-size:20px;line-height:1.35}
-.dengarnya{margin:2px 0 0;font-size:16px;color:#4a5f78;text-align:center}
 /* judul: tombol di bawah supaya pulau dan Cimol terlihat utuh */
 #title{justify-content:flex-start}.mulai{margin-top:auto;gap:12px}.kaki{margin-top:4px}#play{height:80px}
+.takar{width:150px;height:14px;background:var(--gr);margin:0 auto;overflow:hidden}.takar.lebar{width:100%;margin:10px 0 6px}.takar i{display:block;height:100%;width:0;background:var(--mint);transition:width .06s linear}.takar[hidden]{display:none}#bk .takar{margin:8px auto 2px}

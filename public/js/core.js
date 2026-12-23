@@ -258,7 +258,7 @@ const A = {
       this.redup(.1, .08); b.start(0, Math.max(0, s[0] - .01), s[1] + .06); await new Promise(r => setTimeout(r, s[1] * 1000 + 50)); this.redup(.3, .5);
     }
   },
-  redup(v, t) { if (S.musik) this.mus.gain.setTargetAtTime(v, this.ctx.currentTime, t); },
+  bisu: false, redup(v, t) { if (S.musik && !this.bisu) this.mus.gain.setTargetAtTime(v, this.ctx.currentTime, t); },
   // suara Monok: ocehan pendek dengan nada khas tiap Monok, tidak memotong suara Cimol
   oceh(id, m) { const q = 'k_' + (m === undefined ? Math.floor(rnd(10)) : m), s = SUARA_A[q]; if (!this.buf || !this.buf[0] || !S.suara || !s) return; const h = typeof id === 'number' ? id : [...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0) & 255, 7), b = this.ctx.createBufferSource(), g = this.ctx.createGain(); b.buffer = this.buf[0]; b.playbackRate.value = .86 + (h * 7 % 11) / 11 * .5 + rnd(-.03, .03); g.gain.value = .8; b.connect(g); g.connect(this.vo); b.start(0, s[0], s[1]); },
   coin(n = 0) { this.nada('koin', PENTA[n % 11] - 5, .6); getar(8); }, ok() { this.s('benar', { acak: 0 }); getar([12, 30, 18]); }, no() { this.s('salah', { acak: 0, v: .8 }); getar(35); },

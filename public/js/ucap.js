@@ -2,7 +2,7 @@
 /* ---------- mikrofon ---------- */
 const Mik = {
   SR: window.SpeechRecognition || window.webkitSpeechRecognition, mati: false, // mati = tidak tersedia di tempat ini
-  get rekamAda() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); },
+  get rekamAda() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
   bersih: t => t.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/(.)\1+/g, '$1').replace(/\s+/g, ' ').trim(),
   jarak(a, b) { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; },
   // longgar untuk suara anak: satu huruf meleset masih diterima, kalimat cukup 60% katanya
@@ -17,51 +17,29 @@ const Mik = {
       r.onerror = e => selesai(/not-allowed|service-not-allowed|audio-capture/.test(e.error) ? { gagal: e.error } : { ok: false, teks: '' }); r.onend = () => selesai({ ok: false, teks }); try { r.start(); } catch (e) { selesai({ gagal: 'tidak-ada' }); }
     });
   },
-  // ---- ngaji: dua telinga dipakai bergantian. Pengenal Arab memeriksa huruf awal, pengenal Indonesia mengenali nama huruf seperti "Ro" atau "Jim".
-  // 2 = tepat, 1 = mirip huruf lain (disebutkan huruf apa), 0 = beda, -1 = tidak ada yang terbaca
-  MIRIP: ['حهخ', 'سصثش', 'ذزظجد', 'دضظطت', 'كقخ', 'اعء', 'غخعق', 'بمف', 'نمل', 'رلغو'],
-  // huruf yang tidak ada bunyinya di bahasa Indonesia didengar pengenal Arab dulu
-  ARAB: 'tsa ha kho dza shod dhod tho dhzo ain ghoin qof hah'.split(' '),
-  NAMA: { alif: 'alif alip elif aliv', ba: 'ba bah bak', ta: 'ta tah tak', tsa: 'tsa tsah', jim: 'jim jin gim gym', ha: '', kho: 'kho khoh kha', dal: 'dal da dah daal', dza: 'dza dzal dzat zal', ro: 'ro roh rok rho row raw ra rah roo', zay: 'zay zai zae zay jay', sin: 'sin sing', syin: 'syin shin syn', shod: 'shod sod sot sho so', dhod: 'dhod dod dhot do', tho: 'tho to toh thoh', dhzo: 'zho zo dzo zoh', ain: 'ain ayn ayin', ghoin: 'ghoin goin ghain', fa: 'fa fah va', qof: 'qof kof kop qo ko', kaf: 'kaf kap kav', lam: 'lam', mim: 'mim', nun: 'nun', waw: 'waw wau wow', hah: '', ya: 'ya yah yak iya' },
-  rapi: t => t.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/^(حرف|حرفي)\s+/, '').trim(),
-  kunciHuruf: q => q.s.replace('ngaji ', ''),
-  nilaiArab(teks, q) { // -> [nilai, huruf yang terdengar]
-    const id = this.kunciHuruf(q), satu = q.k.startsWith('q_'), tgt = this.rapi(q.t), a = tgt[0], vok = satu ? '' : { a: 'ا', i: 'ي', u: 'و' }[id[1]]; let n = 0, dgr = '';
-    for (let w of [this.rapi(teks), ...this.rapi(teks).split(/\s+/)]) {
-      if (!w) continue; if (/[a-z]/i.test(w)) { const r = this.nilaiLatin(w, q); if (r[0] > n) [n, dgr] = r; continue; }
-      if (a !== 'ا') w = w.replace(/^ال(?=..)/, ''); if (id.length > 4 && !satu) { const j = this.jarak(w.replace(/[اوي]/g, ''), tgt); if (!j) return [2, a]; if (j === 1) n = 1; continue; } // kata bersambung
-      // vokal pembuka yang ditambahkan pengenal ("aro", "hro") diabaikan kalau hurufnya tinggal satu
-      if (w.length < 5 && !'اعءهوي'.includes(a) && 'اعءهوي'.includes(w[0])) { const k = w.replace(/[اعءهوي]/g, ''); if (k.length === 1) w = k + w.slice(w.indexOf(k) + 1); }
-      if (w[0] === a) { const v = w[1]; if (vok && 'اوي'.includes(v || '-') && v !== vok) { if (n < 1) [n, dgr] = [1, a]; } else return [2, a]; } else if (this.MIRIP.some(g => g.includes(a) && g.includes(w[0])) && n < 1) [n, dgr] = [1, w[0]];
-    } return [n, dgr];
+  // Latihan huruf: cukup ada suara anak yang jelas, apa pun cara menyebutnya (Da, Dal, Ro, Ra). Pengenal suara browser dibuat untuk kalimat
+  // dan sering gagal pada bunyi sependek "Ro", jadi di sini tidak dipakai. Semua dihitung di HP ini, tidak dikirim ke mana pun.
+  // daftar = keras suara tiap 50 ms -> {bunyi, selesai}
+  adaSuara(daftar) {
+    const u = [...daftar].sort((a, b) => a - b), dasar = Math.min(.02, u[Math.floor(u.length * .2)] || 0), batas = Math.max(.007, dasar * 2.3), k = daftar.map(v => v > batas), n = k.filter(Boolean).length;
+    return { bunyi: n >= 3, selesai: n >= 3 && k.length > 10 && !k.slice(-10).some(Boolean) };
   },
-  nilaiLatin(teks, q) {
-    const id = this.kunciHuruf(q), satu = q.k.startsWith('q_'), h = this.bersih(teks); if (!h) return [0, '']; const kt = [...h.split(' '), h.replace(/ /g, '')];
-    if (!satu) { const t = this.bersih(id); if (kt.some(w => w === t || w === t + 'h' || w === t + 'k' || (t.length > 4 && this.jarak(w, t) <= 1))) return [2, '']; return kt.some(w => w[0] === t[0]) ? [1, ''] : [0, '']; }
-    const punya = k => this.NAMA[k].split(' ').map(this.bersih); if (kt.some(w => punya(id).includes(w))) return [2, HIJ[id]];
-    for (const k of HL) if (k !== id && kt.some(w => w && punya(k).includes(w))) return [this.MIRIP.some(g => g.includes(HIJ[id]) && g.includes(HIJ[k])) ? 1 : 0, HIJ[k]]; return [0, ''];
+  // -> {bunyi, diam, blob} atau {gagal}. siap() dipanggil saat mikrofon benar-benar sudah menyala, supaya awal ucapan tidak terpotong
+  async dengar(siap, lihat, maks = 6000) {
+    const M = A.mus && A.mus.gain, hening = on => { A.bisu = on; if (M && S.musik) { M.cancelScheduledValues(A.ctx.currentTime); M.setTargetAtTime(on ? 0 : .3, A.ctx.currentTime, .06); } };
+    hening(true); A.mode('play-and-record'); let s; const tutup = o => { if (s) s.getTracks().forEach(t => t.stop()); A.mode('playback'); A.bangun(); setTimeout(() => A.bangun(), 80); hening(false); return o; };
+    try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { return tutup({ gagal: e.name }); }
+    let an = null; const keras = []; try { await Promise.race([A.ctx.resume(), new Promise(r => setTimeout(r, 400))]); an = A.ctx.createAnalyser(); an.fftSize = 2048; A.ctx.createMediaStreamSource(s).connect(an); } catch (e) { an = null; }
+    let r = null; const b = []; try { r = new MediaRecorder(s); r.ondataavailable = e => e.data && e.data.size && b.push(e.data); r.start(); } catch (e) { r = null; }
+    siap && siap(); const d = new Float32Array(2048), t0 = performance.now();
+    await new Promise(ya => { const iv = setInterval(() => { let v = 0; if (an) { an.getFloatTimeDomainData(d); for (const q of d) v += q * q; v = Math.sqrt(v / d.length); keras.push(v); lihat && lihat(Math.min(1, v * 9)); } if (performance.now() - t0 > (an ? maks : 2600) || this.adaSuara(keras).selesai) { clearInterval(iv); ya(); } }, 50); });
+    if (r) await new Promise(ya => { r.onstop = ya; try { r.stop(); } catch (e) { ya(); } setTimeout(ya, 800); });
+    return tutup({ bunyi: an ? this.adaSuara(keras).bunyi : true, diam: !!an && Math.max(0, ...keras) === 0, blob: b.length ? new Blob(b, { type: r.mimeType }) : null });
   },
-  // pilihan pertama pengenal paling dipercaya: kalau itu huruf lain yang mirip, tebakan cadangannya tidak meloloskan ("Da" tidak lagi jadi Dzal)
-  putuskan(daftar, q, arab) {
-    let n = -1, dgr = '', teks = ''; daftar.filter(t => t.trim()).forEach((t, i) => { let [v, d] = arab || /[ء-ي]/.test(t) ? this.nilaiArab(t, q) : this.nilaiLatin(t, q); if (i && v === 2 && n === 1 && dgr && dgr !== this.rapi(q.t)[0]) return; if (v > n) { n = v; dgr = d; teks = t; } }); return { nilai: n, dengar: dgr, teks: teks || daftar[0] || '' };
-  },
-  namaHuruf: h => { const k = HL.find(k => HIJ[k] === h); return k ? BACAAN[k] : ''; },
-  simak(q, lihat, ke = 0) { // -> {nilai, teks, dengar, bunyi} atau {gagal}. ke = percobaan ke berapa
-    const arab = !UI.tanpaArab && (this.ARAB.includes(this.kunciHuruf(q)) || this.kunciHuruf(q).length > 4) === !(ke % 2);
-    return new Promise(res => {
-      let r, beres = false, akhir = { nilai: -1, teks: '', dengar: '' }, bunyi = false; const selesai = o => { if (beres) return; beres = true; clearTimeout(tm); try { r.abort(); } catch (e) { } A.mode('playback'); setTimeout(() => A.bangun(), 60); res(o); }, hasil = () => selesai({ ...akhir, bunyi }), tm = setTimeout(hasil, 6500);
-      try { r = new this.SR(); } catch (e) { return selesai({ gagal: 'tidak-ada' }); } A.mode('play-and-record'); r.lang = arab ? 'ar-SA' : 'id-ID'; r.interimResults = true; r.maxAlternatives = 6; r.onspeechstart = () => { bunyi = true; lihat && lihat(); };
-      r.onresult = e => { const hs = e.results[e.results.length - 1], o = this.putuskan([...hs].map(a => a.transcript), q, arab); if (o.nilai >= akhir.nilai || hs.isFinal) akhir = o.nilai < 0 ? akhir : o; if (akhir.nilai === 2 || hs.isFinal) hasil(); };
-      r.onerror = e => /language-not-supported/.test(e.error) && arab ? selesai({ gagal: e.error }) : /not-allowed|service-not-allowed|audio-capture|language-not-supported/.test(e.error) ? selesai({ gagal: e.error === 'language-not-supported' ? 'tidak-ada' : e.error }) : hasil(); r.onend = hasil; try { r.start(); } catch (e) { selesai({ gagal: 'tidak-ada' }); }
-    });
-  },
-  // rekam sebentar lalu kembalikan alamat suaranya; tidak disimpan atau dikirim ke mana pun
-  async rekam(lihat, ms = 2600) {
-    let s; A.mode('play-and-record'); try { s = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { A.mode('playback'); return { gagal: e.name }; }
-    let puncak = 0, iv; try { const c = A.ctx, an = c.createAnalyser(), sr = c.createMediaStreamSource(s), d = new Uint8Array(an.fftSize = 512); sr.connect(an); iv = setInterval(() => { an.getByteTimeDomainData(d); let m = 0; for (const q of d) m = Math.max(m, Math.abs(q - 128) / 128); puncak = Math.max(puncak, m); lihat && lihat(m); }, 60); } catch (e) { puncak = 1; }
-    const url = await new Promise(res => { let r; const b = []; try { r = new MediaRecorder(s); } catch (e) { return res(null); } r.ondataavailable = e => b.push(e.data); r.onstop = () => res(URL.createObjectURL(new Blob(b, { type: r.mimeType }))); r.start(); setTimeout(() => r.state !== 'inactive' && r.stop(), ms); }); clearInterval(iv); s.getTracks().forEach(t => t.stop()); A.mode('playback'); A.bangun(); return url ? { url, puncak } : { gagal: 'tidak-ada' };
-  },
-  putar(url) { return new Promise(r => { const a = new Audio(url); a.onended = a.onerror = r; a.play().catch(r); setTimeout(r, 4500); }); }
+  // putar rekaman anak, dikeraskan kalau pelan, lalu dibuang
+  async putar(blob) {
+    if (!blob) return; try { const b = await A.ctx.decodeAudioData(await blob.arrayBuffer()), x = b.getChannelData(0); let p = .01; for (let i = 0; i < x.length; i += 7) p = Math.max(p, Math.abs(x[i])); const q = A.ctx.createBufferSource(), g = A.ctx.createGain(); g.gain.value = Math.min(8, .7 / p); q.buffer = b; q.connect(g); g.connect(A.vo); A.redup(.05, .05); await new Promise(r => { q.onended = r; q.start(); setTimeout(r, Math.min(6500, b.duration * 1000 + 300)); }); A.redup(.3, .5); } catch (e) { }
+  }
 };
 /* ---------- penyusun soal ---------- */
 const kalimatRapi = t => t[0].toUpperCase() + t.slice(1) + '.';
