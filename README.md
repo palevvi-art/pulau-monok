@@ -29,6 +29,7 @@ npm run dev     # buka http://localhost:5173
 | `public/js/ui.js` | tampilan, profil, menu orang tua |
 | `public/audio` | suara dan musik; peta potongannya di `js/suara-map.js` |
 | `tools/sw.mjs` | pembuat service worker, dijalankan Vercel saat build |
+| `tests/baru.py` | mengecek hitung, tamu, stiker, hafalan, rekaman, dan laporan |
 | `tests/main.py` | bot yang memainkan level otomatis (butuh Python dan Playwright) |
 
 Menambah kata: isi `KATA` dan `BD` (model balok), lalu tambahkan rekaman suaranya.

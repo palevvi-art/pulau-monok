@@ -55,14 +55,14 @@ const kataDunia = w => w < 2 ? kataT(1) : w === 2 ? kataT(1, 2) : w === 3 ? kata
 const TULIS_ARAB = [['alif', 'ba', 'ta', 'tsa'], ['alif', 'ba', 'ta', 'tsa'], ['dal', 'dza', 'ro', 'zay'], ['jim', 'ha', 'kho', 'nun'], ['lam', 'nun', 'jim', 'ba']];
 
 /* ---------- level ---------- */
-const POLA = ['baca', 'ngaji', 'nulis', 'ucapB', 'baca', 'ucapN', 'nulisA', 'bos'], PER = 8, TAMAT = 40;
-const INFO = { baca: ['Jalan Suku Kata', 'Lari dan kumpulkan suku kata'], ngaji: ['Lentera Masjid', 'Dengar lalu pilih hurufnya'], nulis: ['Kereta Huruf', 'Tarik kereta, tulis hurufnya'], nulisA: ['Rel Hijaiyah', 'Tulis hijaiyah dari kanan'], ucapB: ['Ajak Monok: baca', 'Baca dan ucapkan katanya'], ucapN: ['Ajak Monok: ngaji', 'Ucapkan huruf hijaiyah'], bos: ['Tanding Penjaga', 'Tanding persahabatan lawan Monok besar'], tanding: ['Tanding bebas', 'Adu jurus lewat soal'], ulang: ['Latihan hari ini', 'Mengulang yang masih susah'] };
+const POLA = ['baca', 'ngaji', 'nulis', 'ucapB', 'hitung', 'ucapN', 'nulisA', 'bos'], PER = 8, TAMAT = 48;
+const INFO = { baca: ['Jalan Suku Kata', 'Lari dan kumpulkan suku kata'], ngaji: ['Lentera Masjid', 'Dengar lalu pilih hurufnya'], nulis: ['Kereta Huruf', 'Tarik kereta, tulis hurufnya'], nulisA: ['Rel Hijaiyah', 'Tulis hijaiyah dari kanan'], ucapB: ['Ajak Monok: baca', 'Baca dan ucapkan katanya'], ucapN: ['Ajak Monok: ngaji', 'Ucapkan huruf hijaiyah'], bos: ['Tanding Penjaga', 'Tanding persahabatan lawan Monok besar'], tanding: ['Tanding bebas', 'Adu jurus lewat soal'], hitung: ['Kebun Hitung', 'Hitung buahnya, kasih makan Monok'], hafal: ['Hafalan', 'Dengar, tirukan, lalu susun'], tamu: ['Tamu hari ini', 'Bantu tamu kita, yuk'], ulang: ['Latihan hari ini', 'Mengulang yang masih susah'] };
 function level(n) {
   const w = Math.floor((n - 1) / PER), p = (n - 1) % PER, tipe = w === 0 && p === 6 && !(AKU() && AKU().umur > 5) ? 'nulis' : POLA[p];
   const um = AKU() ? AKU().umur : 5, gs = um >= 8 ? 7 : um === 7 ? 4 : um === 6 ? 1 : 0, cw = w + gs; // umur menentukan materi mulai dari mana
   const r = w + p / PER + (um >= 8 ? 2.5 : um === 7 ? 1.5 : um === 6 ? .5 : 0); // kesulitan menerus: 0 di level 1, 5 di level 41, lalu terus naik
-  const kb = { 1: 0, 3: 1, 5: 2, 7: 3 }[p], monok = kb !== undefined && w < 5 ? w * 4 + kb : -1;
-  return { n, w, cw, p, tipe, r, monok, bio: bioKe(w), adegan: { baca: 'baca', ngaji: 'ngaji', nulis: 'nulis', nulisA: 'nulis', bos: 'tanding' }[tipe] || 'ucap',
+  const kb = { 1: 0, 3: 1, 5: 2, 7: 3 }[p], monok = kb !== undefined ? monokDunia(w, kb) : -1;
+  return { n, w, cw, p, tipe, r, monok, bio: bioKe(w), adegan: { baca: 'baca', ngaji: 'ngaji', nulis: 'nulis', nulisA: 'nulis', bos: 'tanding', hitung: 'hitung' }[tipe] || 'ucap',
     laju: Math.min(16, 8 + r * 1.25), pilihan: tipe === 'ngaji' ? Math.min(6, 3 + Math.floor(r * .75)) : r < .4 ? 2 : 3,
     contoh: cw < 2 || (cw < 10 && cw > 2 && p === 0), // kata baru dikenalkan dulu dengan tulisannya
     jumlahKata: Math.min(cw >= 9 ? 3 : cw >= 7 ? 4 : 5, 2 + Math.floor((r + .6) / 1.2)), toleransi: Math.max(.72, 1.55 - r * .17), soal: tipe === 'bos' ? Math.min(12, 8 + w) : Math.min(10, 6 + w) };

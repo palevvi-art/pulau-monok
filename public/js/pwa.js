@@ -8,4 +8,4 @@ const nyalakanLayar = () => { try { if (navigator.wakeLock && !document.hidden) 
 async function pasangHP() { const q = Pasang.ajakan; if (q) { Pasang.ajakan = null; q.prompt(); await q.userChoice.catch(() => { }); return tombolPasang(); }
   UI.modal(`<button class="tutup" aria-label="Tutup">${IC.x}</button><h2>Pasang di iPhone</h2><ol class="langkah"><li>Buka halaman ini di <b>Safari</b></li><li>Ketuk tombol <b>Bagikan</b></li><li>Pilih <b>Tambah ke Layar Utama</b></li></ol>`, 'kartu'); }
 function tombolPasang() { const b = document.querySelector('#pasang'); if (b) { b.hidden = Pasang.sudah || !(Pasang.ajakan || Pasang.ios); b.onclick = pasangHP; } }
-addEventListener('load', tombolPasang);
+addEventListener('load', tombolPasang); SuaraOrtu.muat();

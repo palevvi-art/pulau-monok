@@ -50,6 +50,8 @@ JAWAB = '''()=>{const Q=s=>[...document.querySelectorAll(s)],u=document.querySel
  else if(it.j=="pasang"||it.j=="hpasang"){const h=it.j=="hpasang",[a,c]=Q(".pasang>div");it.kk.forEach((q,i)=>{const x=a.children[i];if(x.disabled)return;x.click();[...c.children].find(b=>!b.disabled&&b.textContent==(h?q.t:q.w))?.click()})}
  else if(it.j=="ucap"||it.j=="hucap"){window.__bilang=it.j=="hucap"?it.q.t:it.kal?it.kal.t:it.k.w;document.querySelector("#mic")?.click()}}'''
 
+HITUNG = '''()=>{const d=game.g.dbg();if(!d.q||!d.siap||d.sibuk)return;if(d.q.j=="suap"){if(d.makan>=d.q.n)return document.querySelector("#cukup")?.click();const o=d.buah.find(o=>o.ada),[x,y]=d.pos2(o.g.position);return game.g.down(x,y)}document.querySelector('[data-v="'+d.q.n+'"]')?.click()}'''
+
 async def mainkan(dari, sampai, umur):
     gagal = 0
     async with async_playwright() as p:
@@ -64,6 +66,7 @@ async def mainkan(dari, sampai, umur):
                     if it % 40 == 0: await pg.wait_for_timeout(5)
                 elif g == 'ngaji': await maju(pg, .3); await pg.evaluate(NGAJI)
                 elif g == 'nulis': await maju(pg, .3); await pg.evaluate(TULIS)
+                elif g == 'hitung': await maju(pg, .3); await pg.evaluate(HITUNG)
                 else:
                     await maju(pg, .2); await maju(pg, .2)
                     if g == 'tanding': await pg.evaluate(JURUS)

@@ -16,11 +16,11 @@ let PROFIL = { aktif: 0, list: [] }; try { const q = JSON.parse(localStorage.get
 const AKU = () => PROFIL.list.find(p => p.id === PROFIL.aktif) || null, kunciS = (id = PROFIL.aktif) => id ? KEY + '-' + id : KEY, simpanProfil = () => { try { localStorage.setItem('monok-profil', JSON.stringify(PROFIL)); } catch (e) { } };
 const TEMA = [{ id: 'kebun', nama: 'Kebun', bio: 0, sun: '#c5ea6b', baju: 0x57b947 }, { id: 'laut', nama: 'Laut', bio: 1, sun: '#7fe3ee', baju: 0x1a8fd1 }, { id: 'angkasa', nama: 'Angkasa', bio: 2, sun: '#cdbcff', baju: 0x7a5bd6 }, { id: 'rimba', nama: 'Rimba dino', bio: 3, sun: '#ffc05c', baju: 0xe8742c }, { id: 'awan', nama: 'Negeri awan', bio: 4, sun: '#ffbfd9', baju: 0xe85a8c }, { id: 'robot', nama: 'Kota robot', bio: 5, sun: '#86efb9', baju: 0x2a9d8f }];
 const tema = () => { const p = AKU(); return p ? TEMA.find(t => t.id === p.tema) || null : null; }, bioKe = w => (w + (tema() ? tema().bio : 0)) % 6, pakaiTema = () => { const t = tema(); document.documentElement.style.setProperty('--sun', t ? t.sun : '#ffc928'); const g = t && t.id === 'angkasa'; Object.assign(BIO[2], g ? { nama: 'Planet Kristal', air: 0x1c1550 } : { nama: 'Gua Kristal', air: 0x2fd6d6 }); };
-const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], stat: {}, kotak: {}, musik: true, suara: true, maju: 1, nilai: {}, monok: [], teman: null, hari: {}, mic: null, lanjut: 0, xp: {}, kilau: [], telur: 0, telurKe: 0, gambar: [], tumbuh: null, menang: 0, makan: {}, batas: 0, bonus: 0, main: { h: '', dtk: 0 } }), S = AWAL();
+const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], stat: {}, kotak: {}, musik: true, suara: true, maju: 1, nilai: {}, monok: [], teman: null, hari: {}, mic: null, lanjut: 0, xp: {}, kilau: [], telur: 0, telurKe: 0, gambar: [], tumbuh: null, menang: 0, makan: {}, batas: 0, bonus: 0, main: { h: '', dtk: 0 }, stiker: [], hafal: {}, tamu: '' }), S = AWAL();
 // simpanan rusak? pakai cadangan terakhir yang masih terbaca
 function muatS() {
   const k = kunciS(), baca = q => { try { const d = JSON.parse(localStorage.getItem(q) || 'null'); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } }, d = baca(k) || baca(k + '-cad');
-  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; delete S.mutu; delete S.kual; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
+  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; delete S.mutu; delete S.kual; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!Array.isArray(S.stiker)) S.stiker = []; if (!S.hafal || typeof S.hafal !== 'object') S.hafal = {}; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
   if (d) try { localStorage.setItem(k + '-cad', JSON.stringify(S)); } catch (e) { }
 }
 muatS();
@@ -39,7 +39,7 @@ function resetPemain(simpanGambar) {
 }
 const sebelumReset = () => { try { const q = JSON.parse(localStorage.getItem('monok-sebelum') || 'null'); return q && q.id === PROFIL.aktif && q.d ? q : null; } catch (e) { return null; } };
 function batalReset() { const q = sebelumReset(); if (!q) return; for (const k in S) delete S[k]; Object.assign(S, AWAL(), q.d); kotor = kotor || 1; tulis(); try { localStorage.removeItem('monok-sebelum'); } catch (e) { } bersihkan(); }
-const hapusSemua = () => { clearTimeout(kotor); kotor = 0; try { for (const k of Object.keys(localStorage)) if (/^(monok|kiko)-/.test(k)) localStorage.removeItem(k); } catch (e) { } };
+const hapusSemua = () => { clearTimeout(kotor); kotor = 0; try { indexedDB.deleteDatabase('monok-suara'); } catch (e) { } try { for (const k of Object.keys(localStorage)) if (/^(monok|kiko)-/.test(k)) localStorage.removeItem(k); } catch (e) { } };
 // selama main ditulis lebih jarang dan menunggu saat HP senggang, supaya gerak tidak tersendat
 const save = () => { if (kotor) return; const main = document.body.classList.contains('main') && G && !paused; kotor = setTimeout(() => main && window.requestIdleCallback ? requestIdleCallback(tulis, { timeout: 1500 }) : tulis(), main ? 3000 : 500); };
 addEventListener('pagehide', tulis); document.addEventListener('visibilitychange', () => { if (document.hidden) tulis(); });
@@ -237,7 +237,7 @@ const A = {
       const bus = v => { const g = c.createGain(); g.gain.value = v; g.connect(k); return g; }; this.sfx = bus(.75); this.vo = bus(1.25); this.mus = bus(S.musik ? .3 : 0);
       this.data = this.data || muatSuara(); this.buf = []; const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; let hemat = c; try { hemat = new OC(1, 1, 24000); } catch (e) { } // rekaman suara cukup 24 kHz: memori separuhnya
       const buka = (b, x) => new Promise((ya, tidak) => { const q = x.decodeAudioData(b, ya, tidak); if (q && q.catch) q.catch(() => { }); });
-      this.siap = this.data.map((d, i) => d.then(b => b ? buka(b, i < 2 ? hemat : c) : null).then(b => { this.buf[i] = b; }).catch(() => { })); this.ready = Promise.all([this.siap[0], this.siap[2]]); this.ready.then(() => { if (this.song) this.music(this.song); });
+      this.siap = this.data.map((d, i) => d.then(b => b ? buka(b, i !== 2 ? hemat : c) : null).then(b => { this.buf[i] = b; }).catch(() => { })); this.ready = Promise.all([this.siap[0], this.siap[2]]); this.ready.then(() => { if (this.song) this.music(this.song); });
     } catch (e) { this.ctx = null; }
   },
   // iPhone: suara tetap keluar walau tombol senyap aktif; saat merekam, mikrofon perlu mode lain
@@ -254,7 +254,7 @@ const A = {
     if (this.ready) await this.ready; if (!this.buf || !S.suara) { await wait(.5 * k.length); return; }
     for (const n of k) {
       if (me !== this.id) return; if (typeof n === 'number') { await new Promise(r => setTimeout(r, n * 1000)); continue; }
-      const i = SUARA_A[n] ? 0 : SUARA_B[n] ? 1 : -1; if (i < 0) continue; if (!this.buf[i]) await this.siap[i]; if (me !== this.id) return; if (!this.buf[i]) continue; const s = (i ? SUARA_B : SUARA_A)[n]; const b = this.ctx.createBufferSource(); b.buffer = this.buf[i]; b.connect(this.vo); this.cur = b;
+      const i = SUARA_A[n] ? 0 : SUARA_B[n] ? 1 : SUARA_C[n] ? 3 : -1; if (i < 0) continue; if (!this.buf[i]) await this.siap[i]; if (me !== this.id) return; if (!this.buf[i]) continue; const s = [SUARA_A, SUARA_B, null, SUARA_C][i][n]; const b = this.ctx.createBufferSource(); b.buffer = this.buf[i]; b.connect(this.vo); this.cur = b;
       this.redup(.1, .08); b.start(0, Math.max(0, s[0] - .01), s[1] + .06); await new Promise(r => setTimeout(r, s[1] * 1000 + 50)); this.redup(.3, .5);
     }
   },
@@ -273,7 +273,7 @@ const A = {
   },
   tick() { if (this.ctx) { const m = document.hidden || !S.musik; if (m !== this.sepi) { this.sepi = m; this.mus.gain.setTargetAtTime(m ? 0 : .3, this.ctx.currentTime, .1); } } }
 };
-const muatSuara = () => ['suara-a', 'suara-b', 'sfx'].map(f => fetch('audio/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+const muatSuara = () => ['suara-a', 'suara-b', 'sfx', 'suara-c'].map(f => fetch('audio/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
 try { A.data = muatSuara(); } catch (e) { }
 /* ---------- guncangan kamera ---------- */
 let gempa = 0; const guncang = (v = .25) => { gempa = Math.max(gempa, v); getar(Math.round(v * 120)); };
