@@ -69,13 +69,14 @@ function level(n) {
 }
 const bintangLv = n => S.nilai[n] || 0;
 
-/* ---------- lima dunia ---------- */
+/* ---------- enam dunia ---------- */
 const BIO = [
   { nama: 'Padang Hijau', top: [0x8bd45c, 0x7cc950], tanah: [0xb9814f, 0xa87042], jalan: 0xf3d79a, air: 0x4cc3ee, langit: [0x3aa7f2, 0xa9e4ff, 0xe9fbff], kabut: 0xbfeaff, jalur: [[0xff8f7e, 0xff9f90], [0xffd766, 0xffe07f], [0x73cfff, 0x88d7ff]], deco: ['pohon', 'bunga', 'pohon', 'batu'] },
   { nama: 'Pantai Karang', top: [0xffe2a0, 0xfbd88e], tanah: [0xe5b46f, 0xd6a05d], jalan: 0xffffff, air: 0x16b6c9, langit: [0x18a8e0, 0xb8f1ee, 0xfff6d6], kabut: 0xc6f4ef, jalur: [[0x37cbbd, 0x4cd6c9], [0xfff0c4, 0xfff7dc], [0xff9f7a, 0xffb08f]], deco: ['kelapa', 'karang', 'kelapa', 'karang'] },
   { nama: 'Gua Kristal', top: [0x6a5fa8, 0x5e539b], tanah: [0x453c78, 0x3b3269], jalan: 0xb9b2ec, air: 0x2fd6d6, langit: [0x171238, 0x43347f, 0x2a1f58], kabut: 0x3a2d72, jalur: [[0x7f6fd6, 0x8c7ce0], [0x4fb7d6, 0x63c3df], [0xc774c9, 0xd085d1]], deco: ['kristal', 'jamur', 'kristal', 'batu'], gelap: true },
   { nama: 'Rimba Raya', top: [0x3fa564, 0x379a5a], tanah: [0x7a5233, 0x6b4529], jalan: 0xd9b77d, air: 0x4a9f86, langit: [0x2f8f9e, 0xd3efb4, 0xf7f6cf], kabut: 0xb9dfae, jalur: [[0xc98d52, 0xd39a61], [0x8fc65a, 0x9dd06a], [0xe0b04e, 0xe8bd63]], deco: ['rimba', 'jamur', 'rimba', 'bunga'] },
-  { nama: 'Negeri Awan', top: [0xffffff, 0xf0f7ff], tanah: [0xcfe2fa, 0xb9d3f3], jalan: 0xffe08a, air: 0xffc2d8, langit: [0x5f8df0, 0xffc6dc, 0xfff0d0], kabut: 0xffd9e4, jalur: [[0xffa9c6, 0xffb9d1], [0xfff2b8, 0xfff7cf], [0xa9c8ff, 0xbad4ff]], deco: ['sakura', 'kristalA', 'sakura', 'bunga'] }
+  { nama: 'Negeri Awan', top: [0xffffff, 0xf0f7ff], tanah: [0xcfe2fa, 0xb9d3f3], jalan: 0xffe08a, air: 0xffc2d8, langit: [0x5f8df0, 0xffc6dc, 0xfff0d0], kabut: 0xffd9e4, jalur: [[0xffa9c6, 0xffb9d1], [0xfff2b8, 0xfff7cf], [0xa9c8ff, 0xbad4ff]], deco: ['sakura', 'kristalA', 'sakura', 'bunga'] },
+  { nama: 'Kota Robot', top: [0x9db6dc, 0x8ba6d0], tanah: [0x56688f, 0x4a5b80], jalan: 0xffb648, air: 0x3a63b8, langit: [0x4a72e8, 0xffd3a1, 0xffeccf], kabut: 0xffddb5, jalur: [[0xff9d5c, 0xffad73], [0xf3f7fc, 0xe2eaf4], [0x35c4cf, 0x4fd2dc]], deco: ['gedung', 'menara', 'gedung', 'gir'], rendah: 'lampuKota' }
 ];
 
 /* ---------- elemen, jurus, dan tumbuh ----------

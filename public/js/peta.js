@@ -17,7 +17,7 @@ SC.peta = arg => {
   const kos = []; let k0 = 0; while (kos.length < 34 && k0++ < 1500) { const x = rnd(-6, 6), z = rnd(-9.6, 10); if (tepi(x, z) < .84 && jarak(x, z) > 1.35 && rata(x, z) && !kos.some(p => Math.hypot(p[0] - x, p[2] - z) < 1.05)) kos.push([x, 0, z, rnd(.75, 1.1), Math.floor(rnd(4)) * Math.PI / 2]); }
   // jangan ada pohon tinggi tepat di depan jalur (menutupi level)
   const aman = kos.filter(p => !P.some(q => Math.abs(q.x - p[0]) < 2 && p[2] > q.z - .3 && p[2] - q.z < 3.1)), rendah = kos.filter(p => !aman.includes(p)); const tinggi = [aman.filter((_, i) => i % 3 === 0), aman.filter((_, i) => i % 3 === 1), aman.filter((_, i) => i % 3 === 2)];
-  [hiasan(b, 0), hiasan(b, 1), hiasan(b, 3)].forEach((m, i) => { if (tinggi[i].length) sc.add(scatter(m, tinggi[i])); }); if (rendah.length) sc.add(scatter(DUNIA.bunga(), rendah, false));
+  [hiasan(b, 0), hiasan(b, 1), hiasan(b, 3)].forEach((m, i) => { if (tinggi[i].length) sc.add(scatter(m, tinggi[i])); }); if (rendah.length) sc.add(scatter(DUNIA[b.rendah || 'bunga'](), rendah, false));
   [[-12, -1.5, -13], [12.4, -1.3, -15], [-13, -1.7, 1], [12.8, -1.5, 3]].forEach((p, i) => { const g = grp(pulauV(b)); g.userData.pulau = 1; at(g, p[0], p[1], p[2], .95); // berdiri di laut, bukan melayang
     const ht = bendaTema(i), h = ht || hiasan(b, i * 2); if (ht) h.scale.setScalar(1.45); h.position.y = 0; g.add(h); sc.add(g); });
   const cl = []; for (let i = 0; i < 9; i++) { const a = awan(b.gelap ? 0x5a4d94 : 0xffffff); at(a, rnd(-20, 20), rnd(3, 7), rnd(-34, -20), rnd(.8, 1.5)); a.userData.v = rnd(.2, .5); sc.add(a); cl.push(a); }

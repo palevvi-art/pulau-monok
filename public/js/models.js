@@ -156,7 +156,12 @@ const DUNIA = {
   kristalA: () => vm('d-kristalA', .15, v => { for (const [x, z, h, c] of [[0, 0, 7, 0xffd36b], [-3, 1, 4, 0xff9ec9], [3, -1, 5, 0x9ec5ff]]) v.box(x, 0, z, 2, h, 2, c).box(x, h, z, 1, 1, 1, 0xffffff); }),
   jamur: () => vm('d-jamur', .15, v => { v.box(-1, 0, -1, 2, 4, 2, 0xfff0dc); v.rb(-3, 3, -3, 6, 3, 6, 0x2ec4b6); v.box(-2, 5, 0, 1, 1, 1, 0xfff0a8).box(1, 5, -2, 1, 1, 1, 0xfff0a8); }),
   rimba: () => vm('d-rimba', .17, v => { v.box(-1, 0, -1, 3, 9, 3, 0x6b4529).box(-3, 0, 0, 7, 1, 1, 0x6b4529).box(0, 0, -3, 1, 1, 7, 0x6b4529); v.rb(-5, 8, -5, 11, 4, 11, 0x2f8f55); v.rb(-3, 11, -3, 7, 3, 7, 0x43a868); v.box(-5, 5, 2, 1, 4, 1, 0x57bd7a).box(5, 4, -2, 1, 5, 1, 0x57bd7a); }),
-  sakura: () => vm('d-sakura', .16, v => { v.box(-1, 0, -1, 2, 5, 2, 0x9a6a55); v.rb(-4, 4, -4, 8, 5, 8, (x, y, z) => Math.abs(x * 3 + y * 5 + z * 7) % 7 ? 0xff9ec2 : 0xffc6da); v.rb(-2, 8, -3, 6, 3, 6, 0xffb6d0); })
+  sakura: () => vm('d-sakura', .16, v => { v.box(-1, 0, -1, 2, 5, 2, 0x9a6a55); v.rb(-4, 4, -4, 8, 5, 8, (x, y, z) => Math.abs(x * 3 + y * 5 + z * 7) % 7 ? 0xff9ec2 : 0xffc6da); v.rb(-2, 8, -3, 6, 3, 6, 0xffb6d0); }),
+  // Kota Robot
+  gedung: () => vm('d-gedung', .15, v => { v.box(-4, 0, -4, 8, 11, 8, 0x5b78c7).box(-4, 11, -4, 8, 1, 8, 0x3d5596).box(-2, 12, -2, 4, 3, 4, 0x7c97de).box(-1, 15, -1, 1, 3, 1, 0xe8eef7).box(-1, 18, -1, 1, 1, 1, 0xff5d5d + NYALA); for (const y of [2, 5, 8]) for (const q of [-3, 1]) v.box(q, y, 4, 2, 2, 1, 0xffe27a + NYALA).box(q, y, -5, 2, 2, 1, 0xffe27a + NYALA).box(4, y, q, 1, 2, 2, 0x8ff0ff + NYALA).box(-5, y, q, 1, 2, 2, 0x8ff0ff + NYALA); }),
+  menara: () => vm('d-menara', .15, v => { v.rb(-3, 0, -3, 6, 3, 6, 0x4a5876); for (let y = 3; y < 13; y++) v.box(-1, y, -1, 2, 1, 2, y & 2 ? 0xff8a3d : 0xf4f7fb); v.rb(-4, 11, -4, 8, 2, 8, 0x2ec4b6); v.rb(-2, 13, -2, 4, 3, 4, 0x6ff0ff + NYALA); }),
+  gir: () => vm('d-gir', .15, v => { v.box(-1, 0, -1, 2, 4, 2, 0x4a5876); for (let x = -5; x < 5; x++) for (let y = 0; y < 10; y++) { const d = Math.hypot(x + .5, y - 4.5), a = Math.atan2(y - 4.5, x + .5); if (d < 4.1 + (Math.cos(a * 8) > .1 ? 1.1 : 0) && d > 1.5) v.box(x, y + 3, -1, 1, 1, 2, d < 2.6 ? 0xffd98a : 0xf2a93b); } }),
+  lampuKota: () => vm('d-lampukota', .12, v => { v.box(-1, 0, -1, 2, 1, 2, 0x4a5876).box(0, 1, 0, 1, 5, 1, 0xdfe7f2).rb(-1, 5, -1, 3, 3, 3, 0xffe27a + NYALA); })
 };
 const awan = (c = 0xffffff) => { const o = vm('awan' + c, .5, v => { v.rb(-4, 0, -2, 9, 3, 5, c); v.rb(-2, 2, -1, 5, 3, 4, c); }, false); o.userData.awan = true; return o; };
 const pensilV = () => vm('pensil', .1, v => { v.box(-2, 4, -2, 4, 11, 4, 0xffc531).box(-1, 2, -1, 2, 2, 2, 0xf6d7a7).box(-1, 1, -1, 1, 1, 1, DK).box(-2, 15, -2, 4, 1, 4, 0xb8c4cf).box(-2, 16, -2, 4, 2, 4, 0xff8fa3); });

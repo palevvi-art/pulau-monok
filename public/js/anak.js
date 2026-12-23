@@ -31,7 +31,7 @@ Object.assign(BD, {
 
 /* ---------- tema pilihan anak ----------
    darat = berdiri di tanah atau pulau; langit = memang benda terbang, dan selalu bergerak */
-const HIASTEMA = { kebun: { ikon: 'bunga', darat: ['bunga', 'rumah'], langit: ['pelangi'] }, laut: { ikon: 'ikan', darat: ['gurita', 'kepiting'], langit: [] }, angkasa: { ikon: 'planet', darat: ['robot', 'roket'], langit: ['planet', 'bintang'] }, rimba: { ikon: 'dinosaurus', darat: ['dinosaurus', 'singa', 'gunung'], langit: [] }, awan: { ikon: 'pesawat', darat: ['rumah', 'bunga'], langit: ['pesawat', 'helikopter', 'bulan'] } };
+const HIASTEMA = { kebun: { ikon: 'bunga', darat: ['bunga', 'rumah'], langit: ['pelangi'] }, laut: { ikon: 'ikan', darat: ['gurita', 'kepiting'], langit: [] }, angkasa: { ikon: 'planet', darat: ['robot', 'roket'], langit: ['planet', 'bintang'] }, rimba: { ikon: 'dinosaurus', darat: ['dinosaurus', 'singa', 'gunung'], langit: [] }, awan: { ikon: 'pesawat', darat: ['rumah', 'bunga'], langit: ['pesawat', 'helikopter', 'bulan'] }, robot: { ikon: 'robot', darat: ['robot', 'televisi', 'kereta'], langit: ['helikopter', 'pesawat'] } };
 const bendaTema = i => { const t = tema(); if (!t) return null; const l = HIASTEMA[t.id].darat, w = l[i % l.length]; if (w !== 'roket') return benda(w); const o = roketV(); o.scale.setScalar(1.25); return grp(o); };
 function hiasTema(sc) {
   const l = tema() ? HIASTEMA[tema().id].langit : []; if (!l.length) return; sc.userData.terbang = [];
