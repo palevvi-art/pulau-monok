@@ -3,8 +3,16 @@
 const petakSuku = (() => { const m = {}; Object.values(KATA).forEach(k => k.s.forEach((s, i) => { m[s] = 's_' + k.a[i]; })); return m; })();
 const BATANG = v => { for (let y = 0; y < 4; y++) for (let k = 0; k < 4; k++) if (!((y === 0 || y === 3) && (k === 0 || k === 3))) v.box(-6, y, k - 2, 12, 1, 1, 0xa0622f); for (const x of [-6, 5]) v.box(x, 1, -1, 1, 2, 2, 0xf0c48a); }, JELI = v => { v.sym = true; v.rb(0, 0, -4, 5, 6, 8, 0x74d8a6); v.rb(0, 6, -3, 3, 3, 6, 0x95e8bd); mata(v, 1, 2, 4); };
 const sukuV = c => vm('suku' + c, .2, v => { v.rb(-4, -4, -2, 8, 8, 4, c); v.box(-3, -3, 2, 6, 6, 1, 0xffffff); });
+const garisV = () => vm('garis', .3, v => { for (const x of [-13, 10]) v.box(x, 0, -1, 3, 17, 3, 0xffffff).box(x, 17, -1, 3, 2, 3, 0xffcf33); for (let x = -10; x < 10; x++) v.box(x, 13, 0, 1, 4, 1, (x, y) => (x >> 1) + (y >> 1) & 1 ? 0xffffff : 0xff6b4a); });
+// bayangan bulat sederhana: jauh lebih ringan daripada bayangan sungguhan dan tidak bergetar saat dunia bergerak cepat
+const bayanganBulat = (n = 40) => {
+  if (!_t.bulat) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, 'rgba(20,30,60,.42)'); g.addColorStop(.6, 'rgba(20,30,60,.3)'); g.addColorStop(1, 'rgba(20,30,60,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); _t.bulat = new THREE.CanvasTexture(c); _tm.bulat = bendy(new THREE.MeshBasicMaterial({ map: _t.bulat, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); }
+  const m = new THREE.InstancedMesh(geo('bulat', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), _tm.bulat, n), d = new THREE.Matrix4(); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.renderOrder = 1; m.raycast = () => { }; let i = 0;
+  return { m, mulai() { i = 0; }, taruh(x, z, r, tinggi = 0) { if (i >= n) return; const s = r * Math.max(.35, 1 - tinggi * .14); d.makeScale(s, 1, s); d.setPosition(x, .03, z); m.setMatrixAt(i++, d); }, selesai() { m.count = i; m.instanceMatrix.needsUpdate = true; } };
+};
+const BYG = { coin: .75, syl: 1.9, peti: 1.9, log: 2.3, jeli: 1.7, magnet: 1.3, roket: 1.3 };
 SC.baca = n => {
-  const L = level(n), b = BIO[L.bio], sc = new THREE.Scene(), cam = mkCam(52, 56); langitDunia(sc, b, 34, 84); bend.value = .0022;
+  const L = level(n), b = BIO[L.bio], sc = new THREE.Scene(), cam = mkCam(52, 56), byg = bayanganBulat(); langitDunia(sc, b, 34, 84).castShadow = false; sc.add(byg.m); bend.value = .0022;
   const LX = 2.1, K = Cimol(); K.g.rotation.y = Math.PI; K.mode = 'run'; sc.add(K.g); const tm = S.teman !== null ? Monok(S.teman, .5) : null; if (tm) { tm.g.rotation.y = Math.PI; tm.mode = 'run'; sc.add(tm.g); }
   // jalan balok: pola berulang tiap dua balok, jadi cukup digeser
   const v = new Vox(); for (let z = -96; z < 14; z++) { for (let x = -3; x < 3; x++) v.set(x, -1, z, b.jalur[Math.floor((x + 3) / 2)][(x + z) & 1]); for (const x of [-4, 3]) { v.set(x, -1, z, b.tanah[0]); v.set(x, 0, z, z & 1 ? 0xffffff : b.top[0]); } if ((z & 3) === 0) for (let x = -4; x < 4; x++) v.set(x, -2, z, b.tanah[1]); }
@@ -45,12 +53,12 @@ SC.baca = n => {
     const o = benda(k.w), r = grp(o); o.position.y = -.7; r.position.set(0, 3.1, -3.6); sc.add(r); popIn(r, 1.5, .1, .6); spin.push(r); spT = L.laju * .65; FX.burst(V(0, 3.4, -2.4), 24, WARNA, 6); await wait(3.6); await tween(.4, e => { r.scale.setScalar(1.5 * (1 - e) + .001); r.position.y = 3.1 + e * 3; }); r.removeFromParent(); wi++; si = 0; if (wi < words.length) { spT = L.laju; begin(); } else finish();
   }
   function finish() {
-    state = 'finish'; magnet = 99; UI.clearCard(); add(grp(vm('garis', .3, v => { for (const x of [-13, 10]) v.box(x, 0, -1, 3, 17, 3, 0xffffff).box(x, 17, -1, 3, 2, 3, 0xffcf33); for (let x = -10; x < 10; x++) v.box(x, 13, 0, 1, 4, 1, (x, y) => (x >> 1) + (y >> 1) & 1 ? 0xffffff : 0xff6b4a); })), 0, -42, 'gate'); for (let i = 0; i < 6; i++) for (const l of [-1, 0, 1]) { const s = grp(bintang()); s.position.y = .8; add(s, l, -14 - i * 3.4, 'coin'); }
+    state = 'finish'; magnet = 99; UI.clearCard(); add(grp(garisV()), 0, -42, 'gate'); for (let i = 0; i < 6; i++) for (const l of [-1, 0, 1]) { const s = grp(bintang()); s.position.y = .8; add(s, l, -14 - i * 3.4, 'coin'); }
   }
   const setLane = l => { l = clamp(l, -1, 1); if (l !== lane) { lane = l; A.s('geser'); } }, hop = () => { if (y <= .01 && state !== 'end' && !terbang) { vy = 8.6; K.mode = 'jump'; A.hop(); K.squash(1.2); } };
   return {
     scene: sc, cam, dbg: () => ({ state, wi, si, things, lane, y, busur, terbang }), setLane, paksa: e => { const r = Math.random; let k = 0; Math.random = () => k++ ? r() : e; fill(); Math.random = r; },
-    panas: () => [bintang(), petiKayu(), trampolinV(), roketV(), magnetV(), vm('batang', .16, BATANG), vm('jeli', .13, JELI), ...COL.map(sukuV), ...words.map(k => benda(k.w)), ...all.flatMap(s => [textMesh(s, 1, LATIN)])],
+    panas: () => [garisV(), bintang(), petiKayu(), trampolinV(), roketV(), magnetV(), vm('batang', .16, BATANG), vm('jeli', .13, JELI), ...COL.map(sukuV), ...words.map(k => benda(k.w)), ...all.flatMap(s => [textMesh(s, 1, LATIN)])],
     start() { A.music('lari'); UI.game('baca', L); if (L.n < 3) UI.tip(); A.say('u_bism'); wait(1.9).then(begin); },
     // geser atau ketuk jalur untuk pindah, geser ke atas atau ketuk jalur sendiri untuk lompat
     down() { pakai = false; },
@@ -59,7 +67,7 @@ SC.baca = n => {
     key(k) { if (k === 'ArrowLeft') setLane(lane - 1); if (k === 'ArrowRight') setLane(lane + 1); if (k === 'ArrowUp' || k === ' ') hop(); },
     update(dt, T) {
       if (tm) { tm.update(dt); const e = state === 'end'; tm.g.position.x = damp(tm.g.position.x, e ? 1.7 : K.g.position.x + (lane > 0 ? -1.15 : 1.15), 6, dt); tm.g.position.z = e ? .2 : 1.1; if (e) { tm.g.rotation.y = 0; tm.mode = 'cheer'; } }
-      if (state === 'end') { K.update(dt); cam.position.set(Math.sin(T * .5) * 1.4, 3, 6.4); cam.lookAt(0, 1.6, 0); spin.forEach(s => { s.rotation.y += dt * 1.6; }); return; }
+      if (state === 'end') { byg.mulai(); byg.taruh(0, 0, 1.9); if (tm) byg.taruh(tm.g.position.x, tm.g.position.z, 1.1); byg.selesai(); K.update(dt); cam.position.set(Math.sin(T * .5) * 1.4, 3, 6.4); cam.lookAt(0, 1.6, 0); spin.forEach(s => { s.rotation.y += dt * 1.6; }); return; }
       stun = Math.max(0, stun - dt); sp = damp(sp, stun ? spT * .3 : spT, 3, dt); const d = sp * dt; geser = (geser + d) % 4.2; road.position.z = geser; dec.forEach(o => { o.position.z += d; if (o.position.z > 14) o.position.z -= 102.4; });
       magnet = Math.max(0, magnet - dt); tahan -= d;
       if (busur) { busur.t += dt; if (busur.t >= TD) { busur = null; y = .01; vy = -9; } else { y = ty(busur.t); vy = 0; K.mode = 'jump'; } }
@@ -81,6 +89,7 @@ SC.baca = n => {
         else if (t.type === 'gate' && z > 0) { state = 'end'; K.mode = 'cheer'; K.g.rotation.set(0, 0, 0); K.g.position.set(0, 0, 0); A.win(); A.music(null); FX.burst(V(0, 3, 0), 40, WARNA, 7); things.forEach(q => q.o.removeFromParent()); things = []; const r = bersih / Math.max(1, soal); wait(1.4).then(() => UI.end(L, dapat, r >= .85 ? 3 : r >= .6 ? 2 : 1)); return; }
         if (z > 9) { o.removeFromParent(); things.splice(i, 1); }
       }
+      byg.mulai(); byg.taruh(K.g.position.x, 0, 1.9, y); if (tm) byg.taruh(tm.g.position.x, tm.g.position.z, 1.1); for (const t of things) if (BYG[t.type] && t.o.position.z > -44) byg.taruh(t.o.position.x, t.o.position.z, BYG[t.type], Math.max(0, t.o.position.y - 1)); byg.selesai();
       spin.forEach(s => { s.rotation.y += dt * 1.6; }); cy = damp(cy, y, 9, dt); cam.position.set(K.g.position.x * .45, 4.6 + cy * .5, 7.8 + cy * .25); cam.lookAt(K.g.position.x * .3, 1.35 + cy * .42, -6);
     }
   };

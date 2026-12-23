@@ -17,23 +17,42 @@ const Mik = {
       r.onerror = e => selesai(/not-allowed|service-not-allowed|audio-capture/.test(e.error) ? { gagal: e.error } : { ok: false, teks: '' }); r.onend = () => selesai({ ok: false, teks }); try { r.start(); } catch (e) { selesai({ gagal: 'tidak-ada' }); }
     });
   },
-  // ---- ngaji: pengenal bahasa Arab mendengar huruf awal dan vokalnya. 2 = tepat, 1 = hampir (bunyi yang mirip), 0 = belum
-  MIRIP: ['حهخ', 'سصثش', 'ذزظجد', 'دضظط', 'تط', 'كقخ', 'اع', 'غخعق', 'بم', 'نم'],
+  // ---- ngaji: dua telinga dipakai bergantian. Pengenal Arab memeriksa huruf awal, pengenal Indonesia mengenali nama huruf seperti "Ro" atau "Jim".
+  // 2 = tepat, 1 = mirip huruf lain (disebutkan huruf apa), 0 = beda, -1 = tidak ada yang terbaca
+  MIRIP: ['حهخ', 'سصثش', 'ذزظجد', 'دضظطت', 'كقخ', 'اعء', 'غخعق', 'بمف', 'نمل', 'رلغو'],
+  // huruf yang tidak ada bunyinya di bahasa Indonesia didengar pengenal Arab dulu
+  ARAB: 'tsa ha kho dza shod dhod tho dhzo ain ghoin qof hah'.split(' '),
+  NAMA: { alif: 'alif alip elif aliv', ba: 'ba bah bak', ta: 'ta tah tak', tsa: 'tsa tsah', jim: 'jim jin gim gym', ha: '', kho: 'kho khoh kha', dal: 'dal da dah daal', dza: 'dza dzal dzat zal', ro: 'ro roh rok rho row raw ra rah roo', zay: 'zay zai zae zay jay', sin: 'sin sing', syin: 'syin shin syn', shod: 'shod sod sot sho so', dhod: 'dhod dod dhot do', tho: 'tho to toh thoh', dhzo: 'zho zo dzo zoh', ain: 'ain ayn ayin', ghoin: 'ghoin goin ghain', fa: 'fa fah va', qof: 'qof kof kop qo ko', kaf: 'kaf kap kav', lam: 'lam', mim: 'mim', nun: 'nun', waw: 'waw wau wow', hah: '', ya: 'ya yah yak iya' },
   rapi: t => t.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/^(حرف|حرفي)\s+/, '').trim(),
-  nilaiArab(teks, q) {
-    const id = q.s.replace('ngaji ', ''), tgt = this.rapi(q.t), a = tgt[0], vok = q.k.startsWith('q_') ? '' : { a: 'ا', i: 'ي', u: 'و' }[id[1]]; let n = 0;
+  kunciHuruf: q => q.s.replace('ngaji ', ''),
+  nilaiArab(teks, q) { // -> [nilai, huruf yang terdengar]
+    const id = this.kunciHuruf(q), satu = q.k.startsWith('q_'), tgt = this.rapi(q.t), a = tgt[0], vok = satu ? '' : { a: 'ا', i: 'ي', u: 'و' }[id[1]]; let n = 0, dgr = '';
     for (let w of [this.rapi(teks), ...this.rapi(teks).split(/\s+/)]) {
-      if (!w) continue; if (a !== 'ا') w = w.replace(/^ال(?=..)/, ''); if (/^[a-z]/i.test(w)) { const l = w.toLowerCase(), b = bacaan(q).toLowerCase().split(' ')[0]; if (l === b || l === id || (l.length > 2 && this.jarak(l, b) <= 1)) return 2; if (l[0] === b[0]) n = Math.max(n, 1); continue; }
-      if (id.length > 4 && !q.k.startsWith('q_')) { const j = this.jarak(w.replace(/[اوي]/g, ''), tgt); if (!j) return 2; if (j === 1) n = 1; continue; } // kata bersambung
-      if (w[0] === a) { const v = w[1]; if (vok && 'اوي'.includes(v || '-') && v !== vok) n = Math.max(n, 1); else return 2; } else if (this.MIRIP.some(g => g.includes(a) && g.includes(w[0]))) n = Math.max(n, 1);
-    } return n;
+      if (!w) continue; if (/[a-z]/i.test(w)) { const r = this.nilaiLatin(w, q); if (r[0] > n) [n, dgr] = r; continue; }
+      if (a !== 'ا') w = w.replace(/^ال(?=..)/, ''); if (id.length > 4 && !satu) { const j = this.jarak(w.replace(/[اوي]/g, ''), tgt); if (!j) return [2, a]; if (j === 1) n = 1; continue; } // kata bersambung
+      // vokal pembuka yang ditambahkan pengenal ("aro", "hro") diabaikan kalau hurufnya tinggal satu
+      if (w.length < 5 && !'اعءهوي'.includes(a) && 'اعءهوي'.includes(w[0])) { const k = w.replace(/[اعءهوي]/g, ''); if (k.length === 1) w = k + w.slice(w.indexOf(k) + 1); }
+      if (w[0] === a) { const v = w[1]; if (vok && 'اوي'.includes(v || '-') && v !== vok) { if (n < 1) [n, dgr] = [1, a]; } else return [2, a]; } else if (this.MIRIP.some(g => g.includes(a) && g.includes(w[0])) && n < 1) [n, dgr] = [1, w[0]];
+    } return [n, dgr];
   },
-  simak(q, lihat) { // -> {nilai, teks} atau {gagal}
+  nilaiLatin(teks, q) {
+    const id = this.kunciHuruf(q), satu = q.k.startsWith('q_'), h = this.bersih(teks); if (!h) return [0, '']; const kt = [...h.split(' '), h.replace(/ /g, '')];
+    if (!satu) { const t = this.bersih(id); if (kt.some(w => w === t || w === t + 'h' || w === t + 'k' || (t.length > 4 && this.jarak(w, t) <= 1))) return [2, '']; return kt.some(w => w[0] === t[0]) ? [1, ''] : [0, '']; }
+    const punya = k => this.NAMA[k].split(' ').map(this.bersih); if (kt.some(w => punya(id).includes(w))) return [2, HIJ[id]];
+    for (const k of HL) if (k !== id && kt.some(w => w && punya(k).includes(w))) return [this.MIRIP.some(g => g.includes(HIJ[id]) && g.includes(HIJ[k])) ? 1 : 0, HIJ[k]]; return [0, ''];
+  },
+  // pilihan pertama pengenal paling dipercaya: kalau itu huruf lain yang mirip, tebakan cadangannya tidak meloloskan ("Da" tidak lagi jadi Dzal)
+  putuskan(daftar, q, arab) {
+    let n = -1, dgr = '', teks = ''; daftar.filter(t => t.trim()).forEach((t, i) => { let [v, d] = arab || /[ء-ي]/.test(t) ? this.nilaiArab(t, q) : this.nilaiLatin(t, q); if (i && v === 2 && n === 1 && dgr && dgr !== this.rapi(q.t)[0]) return; if (v > n) { n = v; dgr = d; teks = t; } }); return { nilai: n, dengar: dgr, teks: teks || daftar[0] || '' };
+  },
+  namaHuruf: h => { const k = HL.find(k => HIJ[k] === h); return k ? BACAAN[k] : ''; },
+  simak(q, lihat, ke = 0) { // -> {nilai, teks, dengar, bunyi} atau {gagal}. ke = percobaan ke berapa
+    const arab = !UI.tanpaArab && (this.ARAB.includes(this.kunciHuruf(q)) || this.kunciHuruf(q).length > 4) === !(ke % 2);
     return new Promise(res => {
-      let r, beres = false, teks = '', n = -1; const selesai = o => { if (beres) return; beres = true; clearTimeout(tm); try { r.abort(); } catch (e) { } A.mode('playback'); setTimeout(() => A.bangun(), 60); res(o); }, hasil = () => selesai({ nilai: n, teks }), tm = setTimeout(hasil, 6500);
-      try { r = new this.SR(); } catch (e) { return selesai({ gagal: 'tidak-ada' }); } A.mode('play-and-record'); r.lang = 'ar-SA'; r.interimResults = true; r.maxAlternatives = 8; r.onspeechstart = () => lihat && lihat();
-      r.onresult = e => { for (const s of e.results) for (const a of s) { if (!a.transcript.trim()) continue; teks = teks || a.transcript; const v = this.nilaiArab(a.transcript, q); if (v > n) { n = v; teks = a.transcript; } } if (n === 2 || e.results[e.results.length - 1].isFinal) hasil(); };
-      r.onerror = e => /not-allowed|service-not-allowed|audio-capture|language-not-supported/.test(e.error) ? selesai({ gagal: e.error }) : hasil(); r.onend = hasil; try { r.start(); } catch (e) { selesai({ gagal: 'tidak-ada' }); }
+      let r, beres = false, akhir = { nilai: -1, teks: '', dengar: '' }, bunyi = false; const selesai = o => { if (beres) return; beres = true; clearTimeout(tm); try { r.abort(); } catch (e) { } A.mode('playback'); setTimeout(() => A.bangun(), 60); res(o); }, hasil = () => selesai({ ...akhir, bunyi }), tm = setTimeout(hasil, 6500);
+      try { r = new this.SR(); } catch (e) { return selesai({ gagal: 'tidak-ada' }); } A.mode('play-and-record'); r.lang = arab ? 'ar-SA' : 'id-ID'; r.interimResults = true; r.maxAlternatives = 6; r.onspeechstart = () => { bunyi = true; lihat && lihat(); };
+      r.onresult = e => { const hs = e.results[e.results.length - 1], o = this.putuskan([...hs].map(a => a.transcript), q, arab); if (o.nilai >= akhir.nilai || hs.isFinal) akhir = o.nilai < 0 ? akhir : o; if (akhir.nilai === 2 || hs.isFinal) hasil(); };
+      r.onerror = e => /language-not-supported/.test(e.error) && arab ? selesai({ gagal: e.error }) : /not-allowed|service-not-allowed|audio-capture|language-not-supported/.test(e.error) ? selesai({ gagal: e.error === 'language-not-supported' ? 'tidak-ada' : e.error }) : hasil(); r.onend = hasil; try { r.start(); } catch (e) { selesai({ gagal: 'tidak-ada' }); }
     });
   },
   // rekam sebentar lalu kembalikan alamat suaranya; tidak disimpan atau dikirim ke mana pun

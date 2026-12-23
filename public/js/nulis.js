@@ -46,7 +46,7 @@ SC.nulis = n => {
   const drag = p => { const s = st[cur]; if (s.dot) return; const lo = Math.floor(prog), hi = Math.min(s.n - 1, lo + 9); let bi = lo, bd = 1e9; for (let i = lo; i <= hi; i++) { const d = Math.hypot(s.pts[i].x - p.x, s.pts[i].z - p.z); if (d <= bd) { bd = d; bi = i; } } // hanya boleh maju, tidak bisa lompat jalur
     if (bd > tol) { hold = false; salah++; A.no(); K.squash(.8); hint = 0; return; } if (bi > prog) { prog = bi; lay(); if (++chug % 3 === 0) A.chug(); if (prog >= s.n - 2) done(); } };
   return {
-    scene: sc, cam, Y0, dbg: () => ({ st, cur, prog, ready, words, wi, li }),
+    scene: sc, cam, Y0, panas: () => [strip([V(0, 0, 0), V(0, 0, 1)], .1, relM, -50)], dbg: () => ({ st, cur, prog, ready, words, wi, li }),
     start() { A.music(arab ? 'malam' : 'kereta'); UI.game('nulis', L); wait(.4).then(letter); },
     down(x, y) { if (cast(x, y).intersectObject(K.g, true)[0]) { A.hop(); K.squash(.6); return; } if (tm && cast(x, y).intersectObject(tm.g, true)[0]) { tm.hop(); A.tap(); return; } if (!ready || !hitp(x, y)) return; const s = st[cur], p = s.pts[Math.floor(prog)]; if (Math.hypot(q3.x - p.x, q3.z - p.z) < 1.7) { if (s.dot) return done(); hold = true; hint = 0; A.tap(); } else hint = 4; },
     move(x, y) { if (hold && ready && hitp(x, y)) drag(q3); }, up() { hold = false; },

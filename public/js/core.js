@@ -20,7 +20,7 @@ const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], stat: {},
 // simpanan rusak? pakai cadangan terakhir yang masih terbaca
 function muatS() {
   const k = kunciS(), baca = q => { try { const d = JSON.parse(localStorage.getItem(q) || 'null'); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } }, d = baca(k) || baca(k + '-cad');
-  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
+  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; delete S.mutu; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
   if (d) try { localStorage.setItem(k + '-cad', JSON.stringify(S)); } catch (e) { }
 }
 muatS();
@@ -34,16 +34,17 @@ function bersihkan() { // buang gambar kecil milik pemain lain
 }
 // mulai dari awal: simpanan lama disimpan dulu supaya masih bisa dikembalikan
 function resetPemain(simpanGambar) {
-  const g = S.gambar, set = { musik: S.musik, suara: S.suara, batas: S.batas, mic: S.mic, mutu: S.mutu }; tulis(); try { localStorage.setItem('monok-sebelum', JSON.stringify({ id: PROFIL.aktif, t: Date.now(), d: S })); } catch (e) { }
+  const g = S.gambar, set = { musik: S.musik, suara: S.suara, batas: S.batas, mic: S.mic, kual: S.kual }; tulis(); try { localStorage.setItem('monok-sebelum', JSON.stringify({ id: PROFIL.aktif, t: Date.now(), d: S })); } catch (e) { }
   for (const k in S) delete S[k]; Object.assign(S, AWAL(), set); if (simpanGambar) S.gambar = g; const p = AKU(); if (p) delete p.foto; simpanProfil(); kotor = kotor || 1; tulis(); bersihkan();
 }
 const sebelumReset = () => { try { const q = JSON.parse(localStorage.getItem('monok-sebelum') || 'null'); return q && q.id === PROFIL.aktif && q.d ? q : null; } catch (e) { return null; } };
 function batalReset() { const q = sebelumReset(); if (!q) return; for (const k in S) delete S[k]; Object.assign(S, AWAL(), q.d); kotor = kotor || 1; tulis(); try { localStorage.removeItem('monok-sebelum'); } catch (e) { } bersihkan(); }
 const hapusSemua = () => { clearTimeout(kotor); kotor = 0; try { for (const k of Object.keys(localStorage)) if (/^(monok|kiko)-/.test(k)) localStorage.removeItem(k); } catch (e) { } };
-const save = () => { if (!kotor) kotor = setTimeout(tulis, 500); };
+// selama main ditulis lebih jarang dan menunggu saat HP senggang, supaya gerak tidak tersendat
+const save = () => { if (kotor) return; const main = document.body.classList.contains('main') && G && !paused; kotor = setTimeout(() => main && window.requestIdleCallback ? requestIdleCallback(tulis, { timeout: 1500 }) : tulis(), main ? 3000 : 500); };
 addEventListener('pagehide', tulis); document.addEventListener('visibilitychange', () => { if (document.hidden) tulis(); });
 // kode pindah HP: seluruh simpanan sebagai teks, diperiksa sebelum dipakai
-const simpanKode = () => 'MONOK1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...S, mutu: undefined, mic: null, _p: AKU() ? { ...AKU(), foto: undefined } : undefined }))));
+const simpanKode = () => 'MONOK1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...S, kual: undefined, mic: null, _p: AKU() ? { ...AKU(), foto: undefined } : undefined }))));
 function bacaKode(t) { try { const d = JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^(KIKO1|MONOK1)\./, '').replace(/\s/g, '')))), (k, v) => typeof v === 'string' ? v.replace(/[<>"'&`]/g, '') : v); if (d && d._p && !(typeof d._p.nama === 'string' && TEMA.some(t => t.id === d._p.tema) && Number.isFinite(d._p.umur))) delete d._p; if (d && d.kubi && !d.monok) { d.monok = d.kubi; delete d.kubi; } return d && typeof d === 'object' && Number.isFinite(d.maju) && Number.isFinite(d.bintang) && Array.isArray(d.monok) && d.monok.every(k => Number.isInteger(k) || typeof k === 'string') ? { ...AWAL(), ...d } : null; } catch (e) { return null; } }
 // catat jawaban pertama tiap soal, untuk Catatan Orang Tua
 // kotak = jadwal ulang (Leitner): benar naik kotak dan jaraknya makin lama, salah kembali ke kotak 0
@@ -60,9 +61,10 @@ const LOW = new URLSearchParams(location.search).has('low');
 const canvas = $('#c');
 const R = new THREE.WebGLRenderer({ canvas, antialias: !LOW, alpha: true, powerPreference: 'high-performance' });
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
-/* tingkat kualitas: [resolusi, bayangan tiap berapa frame (0 = mati)]. Turun sendiri kalau HP keteteran, dan diingat untuk main berikutnya. */
-const MUTU = [[1.75, 2], [1.4, 2], [1.15, 3], [1, 4], [.8, 0]]; let mutu = LOW ? 3 : clamp(S.mutu === undefined ? ((navigator.hardwareConcurrency || 4) <= 4 ? 1 : 0) : S.mutu, 0, 4), DPR = 1;
-const pasangMutu = () => { DPR = LOW ? 1 : Math.min(devicePixelRatio || 1, MUTU[mutu][0]); R.shadowMap.enabled = MUTU[mutu][1] > 0; }; pasangMutu();
+/* tingkat kualitas: [resolusi paling tinggi, bayangan tiap berapa frame]. Turun hanya kalau terbukti menolong; hasilnya diingat dan dicoba naik lagi besoknya. */
+const MUTU = [[2, 1], [1.6, 2], [1.3, 3], [1.1, 4]], SENTUH = matchMedia('(pointer: coarse)').matches, MUTU0 = SENTUH ? 1 : 0; let DPR = 1;
+let mutu = LOW ? 3 : clamp(Array.isArray(S.kual) ? S.kual[0] - (S.kual[1] === hariIni() ? 0 : 1) : MUTU0, 0, MUTU.length - 1);
+const pasangMutu = () => { DPR = LOW ? 1 : Math.min(devicePixelRatio || 1, MUTU[mutu][0]); }; pasangMutu();
 let W = 1, H = 1, G = null; // G = game/adegan yang sedang jalan
 function size() {
   jeda = false;
@@ -157,12 +159,12 @@ const LATIN = '700 170px Andika, sans-serif', ARAB = '700 190px "Scheherazade Ne
 const _t = {};
 function textTex(t, font = LATIN, col = '#17324d', wide = 1, bg) {
   const k = t + font + col + wide + bg; if (_t[k]) return _t[k];
-  const c = document.createElement('canvas'); c.width = 256 * wide; c.height = 256; const x = c.getContext('2d');
-  if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(8, 48, c.width - 16, 160, 80); x.fill(); }
+  const c = document.createElement('canvas'); const HD = 1.6, lb = 256 * wide; c.width = Math.round(lb * HD); c.height = Math.round(256 * HD); const x = c.getContext('2d'); x.scale(HD, HD);
+  if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(8, 48, lb - 16, 160, 80); x.fill(); }
   x.font = font; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  const m = x.measureText(t), w = m.width, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, s = Math.min(1.25, (c.width - (bg && wide > 1 ? 70 : 40)) / w, (bg && wide > 1 ? 112 : 214) / h);
-  x.translate(c.width / 2, 128); x.scale(s, s); x.fillText(t, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
-  const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; q.anisotropy = 4; return _t[k] = q;
+  const m = x.measureText(t), w = m.width, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, s = Math.min(1.25, (lb - (bg && wide > 1 ? 70 : 40)) / w, (bg && wide > 1 ? 112 : 214) / h);
+  x.translate(lb / 2, 128); x.scale(s, s); x.fillText(t, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+  const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; q.anisotropy = 8; return _t[k] = q;
 }
 const _tm = {};
 function textMesh(t, s = 1, font, col, wide = 1, bg) {
@@ -271,14 +273,17 @@ const puji = () => 'u_p' + Math.floor(rnd(5)), ups = () => 'u_o' + Math.floor(rn
 
 /* ---------- pindah adegan ---------- */
 let busy = false, paused = false;
+let teksLama = null; const contohTeks = () => { const o = mesh(geo('p1', () => new THREE.PlaneGeometry(1, 1)), bendy(new THREE.MeshBasicMaterial({ map: textTex('a'), transparent: true, depthWrite: false, fog: false })), 0, -50, 0, false), l = teksLama; teksLama = o.material; if (l) setTimeout(() => l.dispose(), 3000); return o; }; // bahan baru tiap adegan, karena jumlah lampunya berbeda
+// contoh tiap jenis bahan: tembus pandang, menyala, dan tulisan. Merakitnya bisa membekukan layar sampai satu detik di Windows, jadi dilakukan di balik tirai
+const bahanUmum = () => [kotak(.1, .1, .1, M(0xffffff, { transparent: true, opacity: .5 }), 0, -50, 0), kotak(.1, .1, .1, M(0xffffff), 0, -50, 0), kotak(.1, .1, .1, KACA, 0, -50, 0), vm('contohnyala', .1, v => v.box(0, 0, 0, 1, 1, 1, 0xffffff + NYALA)), contohTeks()], KACA = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55 });
 const SC = {}; // diisi peta, baca, nulis, ngaji, ucap, tanding, telur, taman, studio
 async function go(name, arg) {
   if (busy) return; busy = true; const w = $('#wipe'); w.className = 'on'; A.whoosh();
   await new Promise(r => setTimeout(r, G ? 430 : 30));
   const old = G; A.id++; FX.list = []; FX.m = null; if (old) { old.scene.traverse(o => { if (o.geometry && o.geometry.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); old.exit && old.exit(); }
   bend.value = 0; $('#hud').innerHTML = ''; $('#modal').hidden = true; paused = false; document.body.dataset.s = name;
-  G = null; const g = SC[name](arg); g.name = name; G = g; size(); if (g.panas) { // benda yang muncul di tengah main dikirim ke kartu grafis sekarang, selagi layar tertutup
-    const p = grp(...g.panas()); p.traverse(o => { o.frustumCulled = false; }); g.scene.add(p); R.shadowMap.needsUpdate = true; R.render(g.scene, g.cam); p.removeFromParent(); }
+  G = null; const g = SC[name](arg); g.name = name; G = g; size(); { // benda yang muncul di tengah main dan serpihan bintang dirakit di kartu grafis sekarang, selagi layar tertutup
+    const p = grp(...(g.panas ? g.panas() : []), ...bahanUmum()); p.traverse(o => { o.frustumCulled = false; }); g.scene.add(p); FX.burst(V(0, 0, 0), 2, WARNA); FX.step(.001); R.shadowMap.needsUpdate = true; R.render(g.scene, g.cam); p.removeFromParent(); FX.list = []; FX.step(0); }
   G.start && G.start(); R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam);
   await new Promise(r => setTimeout(r, 60)); w.className = ''; busy = false;
 }
@@ -296,7 +301,7 @@ addEventListener('keydown', e => { if (G && !busy && !paused && G.key) G.key(e.k
 let last = 0, T = 0, manual = false;
 function step(dt) { if (!G || paused) return; T += dt; stepTweens(dt); G.update(dt, T); gerakLangit(G.scene, T); FX.step(dt); if (gempa > .005) { G.cam.position.x += Math.sin(T * 71) * gempa * .5; G.cam.position.y += Math.sin(T * 93) * gempa * .4; gempa *= Math.exp(-7 * dt); } }
 let ke = 0, hal = 1 / 60, jeda = false, ukur = { n: 0, t: 0, dulu: 0, kunci: false, lewat: 0 };
-function gambar() { const b = MUTU[mutu][1]; if (b && ++ke % b === 0) R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam); }
+function gambar() { const b = MUTU[mutu][1]; if (++ke % b === 0) R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam); }
 function frame(ms) {
   requestAnimationFrame(frame); if (manual) return; const raw = (ms - last) / 1000; last = ms; A.tick(); if (!G) return;
   if (paused) { if (!jeda) { jeda = true; gambar(); } return; } jeda = false; // papan terbuka: dunia diam, HP istirahat
@@ -305,11 +310,12 @@ function frame(ms) {
 }
 let dtk = 0; function catatWaktu(d) { if ((dtk += d) < 5) return; const h = hariIni(); if (S.main.h !== h) { S.main = { h, dtk: 0 }; S.bonus = 0; } S.main.dtk += dtk; dtk = 0; save(); }
 const waktuHabis = () => S.batas > 0 && S.main.h === hariIni() && S.main.dtk >= (S.batas + (S.bonus || 0)) * 60;
-function pantau(raw) { // rata-rata tiap 50 frame; lebih lambat dari 48 fps = turunkan satu tingkat
-  if (LOW || raw > .25 || busy) { ukur.n = ukur.t = 0; ukur.lewat = 20; return; } if (ukur.lewat > 0) { ukur.lewat--; return; }
-  ukur.t += raw; if (++ukur.n < 50) return; const r = ukur.t / ukur.n; ukur.n = ukur.t = 0; if (ukur.kunci) return;
-  if (ukur.dulu) { if (r > ukur.dulu * .93) ukur.sia = (ukur.sia || 0) + 1; else ukur.sia = 0; ukur.dulu = 0; if (ukur.sia >= 2) { mutu = Math.max(0, mutu - 2); ukur.kunci = true; S.mutu = mutu; save(); pasangMutu(); size(); return; } } // turun tidak menolong (mode hemat baterai 30 fps): kembalikan
-  if (r > 1 / 48 && mutu < MUTU.length - 1) { ukur.dulu = r; mutu++; S.mutu = mutu; save(); pasangMutu(); size(); ukur.lewat = 12; }
+function pantau(raw) { // nilai tengah tiap 90 frame, jadi tersendat sesaat tidak dianggap HP lemot
+  if (LOW || ukur.kunci) return; if (raw > .25 || busy) { ukur.d = []; ukur.lewat = 40; return; } if (ukur.lewat > 0) { ukur.lewat--; return; }
+  const d = ukur.d || (ukur.d = []); d.push(raw); if (d.length < 90) return; const r = d.sort((a, b) => a - b)[45]; ukur.d = [];
+  const pasang = m => { mutu = m; pasangMutu(); size(); ukur.lewat = 40; };
+  if (ukur.dulu) { const tolong = r < ukur.dulu * .9; if (tolong) { S.kual = [mutu, hariIni()]; save(); ukur.dulu = 0; } else { ukur.kunci = true; return pasang(ukur.asal); } } // tidak menolong (layar memang 30 fps atau mode hemat baterai): kembalikan yang tajam
+  if (r > 1 / 45 && mutu < MUTU.length - 1) { const asal = mutu; let m = mutu + 1; while (m < MUTU.length - 1 && Math.min(devicePixelRatio, MUTU[m][0]) === DPR) m++; ukur.dulu = r; ukur.asal = asal; pasang(m); }
 }
 // gambar kecil dari model 3D, untuk kartu di layar
 const _th = {};
@@ -317,6 +323,6 @@ function thumb(k, model) {
   if (_th[k]) return _th[k]; const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .1, 50), o = model(); const b = new THREE.Box3().setFromObject(o), m = b.getCenter(V(0, 0, 0)), r = b.getSize(V(0, 0, 0)).length() / 2;
   s.add(o, new THREE.HemisphereLight(0xffffff, 0xcfe3ff, 2)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(3, 6, 5); s.add(l); c.position.copy(m).add(V(.9, .75, 1.7).normalize().multiplyScalar(r * 4.1)); c.lookAt(m);
   // digambar di pojok kanvas yang sama tanpa mengubah ukurannya, supaya layar tidak berkedip atau kosong
-  const bb = bend.value, P = Math.min(220, canvas.width, canvas.height), q = P / DPR; bend.value = 0; R.setViewport(0, 0, q, q); R.setScissor(0, 0, q, q); R.setScissorTest(true); R.setClearColor(0, 0); R.clear(); R.render(s, c); const cv = document.createElement('canvas'); cv.width = cv.height = 220; cv.getContext('2d').drawImage(canvas, 0, canvas.height - P, P, P, 0, 0, 220, 220);
+  const bb = bend.value, TJ = 448, P = Math.min(TJ, canvas.width, canvas.height), q = P / DPR; bend.value = 0; R.setViewport(0, 0, q, q); R.setScissor(0, 0, q, q); R.setScissorTest(true); R.setClearColor(0, 0); R.clear(); R.render(s, c); const cv = document.createElement('canvas'); cv.width = cv.height = P; cv.getContext('2d').drawImage(canvas, 0, canvas.height - P, P, P, 0, 0, P, P);
   bend.value = bb; R.setScissorTest(false); R.setViewport(0, 0, W, H); if (G) R.render(G.scene, G.cam); return _th[k] = cv.toDataURL();
 }
