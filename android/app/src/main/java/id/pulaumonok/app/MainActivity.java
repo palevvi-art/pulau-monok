@@ -2,7 +2,6 @@ package id.pulaumonok.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -124,7 +123,7 @@ public class MainActivity extends Activity {
         @Override public void onPageFinished(WebView v, String url) { wadah.requestApplyInsets(); }
 
         // HP kehabisan memori: muat ulang, bukan menutup aplikasi. Progres sudah tersimpan
-        @TargetApi(26) @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
             wadah.removeView(v);
             v.destroy();
             web = null;
@@ -237,7 +236,7 @@ public class MainActivity extends Activity {
             if (c != null) atas = c.getSafeInsetTop();
         }
         wadah.setPadding(0, 0, 0, bawah);
-        if (web != null) web.evaluateJavascript("document.documentElement.style.setProperty('--atas','" + Math.round(atas / getResources().getDisplayMetrics().density) + "px')", null);
+        if (web != null) web.evaluateJavascript("document.documentElement&&document.documentElement.style.setProperty('--atas','" + Math.round(atas / getResources().getDisplayMetrics().density) + "px')", null);
     }
 
     @SuppressWarnings("deprecation") private void penuh() {

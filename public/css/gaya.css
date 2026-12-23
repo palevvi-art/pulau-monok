@@ -99,6 +99,7 @@ body:not(.main) #stars,body:not(.main) #hud{visibility:hidden}
 #title{justify-content:flex-start}.mulai{margin-top:auto;gap:12px}.kaki{margin-top:4px}#play{height:80px}
 .takar{width:150px;height:14px;background:var(--gr);margin:0 auto;overflow:hidden}.takar.lebar{width:100%;margin:10px 0 6px}.takar i{display:block;height:100%;width:0;background:var(--mint);transition:width .06s linear}.takar[hidden]{display:none}#bk .takar{margin:8px auto 2px}
 /* kebun hitung */
+.soal.hitung .sapa{margin:auto;text-align:center}
 .soal.hitung{height:calc(26% + 1px);min-height:158px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));gap:4px;justify-content:center}.soal.hitung .besar{flex:none;min-height:70px;font-size:26px}.angka3 button{font:400 34px/1 Bungee;min-height:74px}.hitungan{padding:10px 16px 14px}.rumus{font:400 38px/1 Bungee;color:var(--ink)}.titik10{display:grid;grid-template-columns:repeat(5,16px);gap:5px}.titik10 i{width:16px;height:16px;background:#dbe5ef}.titik10 .on{background:var(--coral)}
 .angka.hit{font-size:46px;color:#fff;animation-duration:1.15s}
 /* kartu awal: ringkas, pulaunya tetap kelihatan di belakang */
