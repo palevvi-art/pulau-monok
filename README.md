@@ -6,7 +6,7 @@ Game 3D di browser untuk anak TK sampai SD: latihan membaca, menulis, dan mengaj
 
 - HTML, CSS, dan JavaScript biasa, tanpa framework dan tanpa bundler
 - [Three.js](https://threejs.org) r160 untuk 3D, disimpan di `public/vendor`
-- Web Audio untuk suara, SpeechRecognition dan MediaRecorder untuk latihan ucapan
+- Web Audio untuk suara, MediaRecorder untuk latihan ucapan (suara anak tidak pernah keluar dari HP)
 - localStorage untuk progres, service worker untuk main tanpa internet
 - Tidak ada server, database, akun, iklan, atau pelacak
 
@@ -29,6 +29,7 @@ npm run dev     # buka http://localhost:5173
 | `public/js/ui.js` | tampilan, profil, menu orang tua |
 | `public/audio` | suara dan musik; peta potongannya di `js/suara-map.js` |
 | `tools/sw.mjs` | pembuat service worker, dijalankan Vercel saat build |
+| `tests/android.py` | meniru aplikasi Android: tanpa internet, tombol kembali, mikrofon, dan bagikan laporan |
 | `tests/baru.py` | mengecek hitung, tamu, stiker, hafalan, rekaman, dan laporan |
 | `tests/main.py` | bot yang memainkan level otomatis (butuh Python dan Playwright) |
 
@@ -41,3 +42,11 @@ Hubungkan repo ini ke Vercel. Semua pengaturan, termasuk header keamanan, ada di
 ## Lisensi
 
 Kode dan karya di repo ini milik pembuatnya. Lisensi karya pihak lain ada di folder `lisensi/`.
+
+## Aplikasi Android
+
+Proyeknya ada di folder `android`. Berkas gamenya diambil langsung dari `public`, jadi tidak perlu disalin. Aplikasinya sengaja tidak meminta izin internet.
+
+1. Di Android Studio, buka folder `android` (bukan folder induknya), lalu tunggu sinkronisasi selesai.
+2. Sambungkan HP dengan USB debugging menyala, lalu tekan Run. Untuk APK tes: menu Build, Build APK(s).
+3. Untuk Play Store: naikkan `versionCode` di `android/app/build.gradle`, lalu menu Build, Generate Signed App Bundle. Simpan berkas kunci dan sandinya di tempat aman, jangan dimasukkan ke repo ini.

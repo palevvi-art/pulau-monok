@@ -38,7 +38,7 @@ SC.ngaji = n => {
   async function selesai() { UI.clearCard(); A.say('u_lampu'); K.mode = 'cheer'; if (tm) tm.mode = 'cheer'; look = 0; camE = 1; for (let i = 0; i < 9; i++) wait(i * .38).then(() => { A.s('kembang', { acak: .15 }); FX.burst(V(rnd(-5, 5), rnd(7.5, 11.5), rnd(-8, -4)), 16, pick([[0xffd23f, 0xffffff], [0x2ec4b6, 0xffffff], [0xff9ac1, 0xffd23f]]), 6, .22); }); await wait(3.6); A.win(); const r = bersih / N; UI.end(L, dapat, r >= .85 ? 3 : r >= .6 ? 2 : 1); }
   const pos2 = o => { const p = o.position.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
   return {
-    scene: sc, cam, ucap, dbg: () => ({ berucap, aktif, jwb, siap, ro, nyala, lempar, antri }),
+    scene: sc, cam, ucap, dbg: () => ({ pos2, berucap, aktif, jwb, siap, ro, nyala, lempar, antri }),
     start() { A.music('malam'); antri = susun(); UI.game('ngaji', L); A.say('u_bism'); wait(1.5).then(ronde); },
     down(x, y) { const r = cast(x, y), g = aktif.find(g => r.intersectObject(g, true)[0]) || aktif.map(g => { const [a, b] = pos2(g); return { g, d: Math.hypot(a - x, b - y) }; }).filter(o => o.d < 52).sort((a, b) => a.d - b.d).map(o => o.g)[0]; if (g) return lempar(g); if (r.intersectObject(K.g, true)[0]) { A.hop(); K.squash(.65); return; } if (tm && r.intersectObject(tm.g, true)[0]) { A.tap(); tm.hop(); return; }
       const f = kn.map(f => { const [a, b] = pos2(f); return { f, d: Math.hypot(a - x, b - y) }; }).sort((a, b) => a.d - b.d)[0]; if (f && f.d < 40 && f.f.visible) { f.f.visible = false; FX.burst(f.f.position, 8, 0xfff27a, 2.5, .11); A.coin(5); addStar(1); dapat++; wait(9).then(() => { f.f.visible = true; }); } },

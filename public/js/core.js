@@ -256,7 +256,7 @@ const A = {
       if (me !== this.id) return; if (typeof n === 'number') { await new Promise(r => setTimeout(r, n * 1000)); continue; }
       const i = SUARA_A[n] ? 0 : SUARA_B[n] ? 1 : SUARA_C[n] ? 3 : -1; if (i < 0) continue; if (!this.buf[i]) await this.siap[i]; if (me !== this.id) return; if (!this.buf[i]) continue; const s = [SUARA_A, SUARA_B, null, SUARA_C][i][n]; const b = this.ctx.createBufferSource(); b.buffer = this.buf[i]; b.connect(this.vo); this.cur = b;
       this.redup(.1, .08); b.start(0, Math.max(0, s[0] - .01), s[1] + .06); await new Promise(r => setTimeout(r, s[1] * 1000 + 50)); this.redup(.3, .5);
-    }
+    } if (me === this.id) this.cur = null;
   },
   bisu: false, redup(v, t) { if (S.musik && !this.bisu) this.mus.gain.setTargetAtTime(v, this.ctx.currentTime, t); },
   // suara Monok: ocehan pendek dengan nada khas tiap Monok, tidak memotong suara Cimol

@@ -1,24 +1,10 @@
 // Ajak Monok: latihan singkat campuran (dengar, pilih, susun, cocokkan, ucapkan). Tiap jawaban benar, Monok melompat mendekat.
 /* ---------- mikrofon ---------- */
 const Mik = {
-  SR: window.SpeechRecognition || window.webkitSpeechRecognition, mati: false, // mati = tidak tersedia di tempat ini
+  mati: false, // mati = tidak tersedia di tempat ini
   get rekamAda() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
-  bersih: t => t.toLowerCase().replace(/[^a-z ]/g, ' ').replace(/(.)\1+/g, '$1').replace(/\s+/g, ' ').trim(),
-  jarak(a, b) { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; },
-  // longgar untuk suara anak: satu huruf meleset masih diterima, kalimat cukup 60% katanya
-  cocok(teks, target) { const t = this.bersih(target), h = this.bersih(teks); if (!h) return false; const k = t.split(' '), p = h.split(' '), dekat = (a, b) => a === b || (!KATA[a] && this.jarak(a, b) <= (b.length < 4 ? 0 : b.length < 7 ? 1 : 2)); // kata lain yang dikenal (sapi/sapu) tidak dianggap mirip
-    if (k.length > 1) return k.filter(q => p.some(r => dekat(r, q))).length / k.length >= .6; return p.some(r => dekat(r, t)) || dekat(h.replace(/ /g, ''), t); },
-  // kenali ucapan bahasa Indonesia -> {ok, teks} atau {gagal}
-  kenali(target, lihat) {
-    return new Promise(res => {
-      let r, beres = false, teks = ''; const selesai = o => { if (beres) return; beres = true; clearTimeout(tm); try { r.abort(); } catch (e) { } A.mode('playback'); setTimeout(() => A.bangun(), 60); res(o); }, tm = setTimeout(() => selesai({ ok: false, teks }), 7000);
-      try { r = new this.SR(); } catch (e) { return selesai({ gagal: 'tidak-ada' }); } A.mode('play-and-record'); r.lang = 'id-ID'; r.interimResults = true; r.maxAlternatives = 5;
-      r.onresult = e => { for (const s of e.results) for (const a of s) { teks = a.transcript; lihat && lihat(teks); if (this.cocok(a.transcript, target)) return selesai({ ok: true, teks }); } if (e.results[e.results.length - 1].isFinal) selesai({ ok: false, teks }); };
-      r.onerror = e => selesai(/not-allowed|service-not-allowed|audio-capture/.test(e.error) ? { gagal: e.error } : { ok: false, teks: '' }); r.onend = () => selesai({ ok: false, teks }); try { r.start(); } catch (e) { selesai({ gagal: 'tidak-ada' }); }
-    });
-  },
-  // Latihan huruf: cukup ada suara anak yang jelas, apa pun cara menyebutnya (Da, Dal, Ro, Ra). Pengenal suara browser dibuat untuk kalimat
-  // dan sering gagal pada bunyi sependek "Ro", jadi di sini tidak dipakai. Semua dihitung di HP ini, tidak dikirim ke mana pun.
+  // Cukup ada suara anak yang jelas, apa pun cara menyebutnya (Da, Dal, Ro, Ra). Pengenal suara bawaan browser sengaja tidak dipakai,
+  // karena mengirim suara anak ke Google atau Apple. Semua dihitung di HP ini, tidak dikirim ke mana pun.
   // daftar = keras suara tiap 50 ms -> {bunyi, selesai}
   adaSuara(daftar) {
     const u = [...daftar].sort((a, b) => a - b), dasar = Math.min(.02, u[Math.floor(u.length * .2)] || 0), batas = Math.max(.007, dasar * 2.3), k = daftar.map(v => v > batas), n = k.filter(Boolean).length;

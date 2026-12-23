@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'id.pulaumonok.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'id.pulaumonok.app' // tidak bisa diganti lagi setelah terbit di Play Store
+        minSdk 26
+        targetSdk 36
+        versionCode 1      // naikkan satu setiap kali mengunggah versi baru
+        versionName '1.0'
+    }
+    // berkas game diambil langsung dari folder public, jadi versi web dan Android selalu sama
+    sourceSets { main { assets.srcDirs = ['../../public'] } }
+    androidResources { ignoreAssetsPattern = '!og.jpg:!.svn:!.git:!.DS_Store:!*~' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes { release { minifyEnabled false } }
+    lint { abortOnError true; checkReleaseBuilds true }
+}

@@ -22,6 +22,7 @@ async function gambarLaporan() {
 }
 async function bagikanLaporan() {
   const b = await gambarLaporan(); if (!b) return UI.toast('Laporannya belum bisa dibuat'); const f = new File([b], 'laporan-pulau-monok.png', { type: 'image/png' });
+  if (window.MonokApp && MonokApp.bagikan) { const u = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); MonokApp.bagikan(u.split(',')[1], f.name); return; }
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); UI.toast('Gambar laporan tersimpan');
 }

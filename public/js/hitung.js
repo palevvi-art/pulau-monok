@@ -40,7 +40,7 @@ SC.hitung = arg => {
   const pos2 = p => { const s = p.clone().project(cam); return [(s.x + 1) / 2 * W, (1 - s.y) / 2 * H]; };
   return {
     scene: sc, cam, area: () => .74, dbg: () => ({ q, i, siap, sibuk, buah, makan, api, pos2, total: Q.length }), panas: () => [buahV(0), buahV(1), buahV(2)],
-    start() { A.music('taman'); UI.game('hitung', L); A.say(L.tamu !== undefined ? 'u_bantu' : 'u_hitung'); wait(L.tamu !== undefined ? 1.6 : 2.2).then(ronde); },
+    start() { A.music('taman'); UI.game('hitung', L); UI.hitungBuka(); A.say(L.tamu !== undefined ? 'u_bantu' : 'u_hitung'); wait(L.tamu !== undefined ? 1.6 : 2.2).then(ronde); },
     down(x, y) {
       if (y > H) return; const r = cast(x, y), kena = buah.filter(o => o.ada).map(o => { const [a, c] = pos2(o.g.position.clone().add(V(0, .25, 0))); return { o, d: Math.hypot(a - x, c - y) }; }).filter(k => k.d < Math.max(34, W * .085)).sort((a, c) => a.d - c.d)[0]; hint = 0;
       if (kena && siap && !sibuk) { const o = kena.o; if (q.j !== 'suap') return hitungkan(o); if (makan >= q.n) { first = false; A.say('u_lebih'); A.no(); B.hop(); const a = o.g.position.clone(); tween(.7, e => { o.g.position.set(a.x + Math.sin(e * 18) * .12 * (1 - e), a.y + Math.sin(e * 3.14) * .8, a.z); }, E.lin); UI.hitungGoyang(); return; } makan++; const m = makan; suapkan(o).then(() => { A.say(...ucapAngka(m)); UI.angka(m, mulutB.clone().add(V(0, 1.4, 0)), cam, false, String(m)); UI.hitungTitik(m, q.n); }); return; }

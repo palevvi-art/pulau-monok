@@ -36,9 +36,9 @@ async def maju(pg, s, d=1 / 30):
 async def ke(pg, g, a=None):
     await pg.evaluate('([g,a])=>{game.go(g,a===null?undefined:a)}', [g, a]); await tunggu(pg, 'g=>!!game.g&&game.g.name==g', g); await pg.wait_for_timeout(550)
 
-SIAP = '''window.__bilang='';class SRPalsu{start(){setTimeout(()=>{const r=[{transcript:window.__bilang}];r.isFinal=true;this.onresult&&this.onresult({results:[r]})},20)}abort(){}};Mik.SR=SRPalsu;S.mic='ya';Mik.dengar=async(s)=>{s&&s();return{bunyi:true,blob:null}};Mik.putar=async()=>{};A.say=async()=>{};PROFIL={aktif:0,list:[{id:0,nama:'Tes',umur:%d,jk:'l',tema:'laut'}]};simpanProfil();pakaiTema()'''
+SIAP = '''S.mic='ya';Mik.dengar=async(s)=>{s&&s();return{bunyi:true,blob:null}};Mik.putar=async()=>{};A.say=async()=>{};PROFIL={aktif:0,list:[{id:0,nama:'Tes',umur:%d,jk:'l',tema:'laut'}]};simpanProfil();pakaiTema()'''
 LARI = '''()=>{for(let i=0;i<8;i++){game.step(1/30);const d=game.g.dbg&&game.g.dbg();if(!d)return;const o=d.things.find(q=>q.type=="syl"&&q.ok&&q.o.position.z<0);if(o&&o.o.position.z>-20)game.g.setLane(o.l)}}'''
-NGAJI = '''()=>{const d=game.g.dbg();if(d.siap){const a=d.aktif.find(a=>a.userData.q.s==d.jwb.s);if(a&&a.userData.on)d.lempar(a)}else if(d.berucap){window.__bilang=d.jwb.t;(document.querySelector("#bY")||document.querySelector("#mic:not(.dengarkan)")||document.querySelector("#bS"))?.click()}}'''
+NGAJI = '''()=>{const d=game.g.dbg();if(d.siap){const a=d.aktif.find(a=>a.userData.q.s==d.jwb.s);if(a&&a.userData.on)d.lempar(a)}else if(d.berucap){(document.querySelector("#bY")||document.querySelector("#mic:not(.dengarkan)")||document.querySelector("#bS"))?.click()}}'''
 TULIS = '''()=>{const d=game.g.dbg();if(!d.ready)return;const s=d.st[d.cur],f=p=>{const v=p.clone();v.y=game.g.Y0;v.project(game.g.cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};game.g.cam.updateMatrixWorld();const o=s.pts.filter((_,i)=>i%2==0||i==s.pts.length-1).map(f),ev=(t,p)=>document.querySelector("#c").dispatchEvent(new PointerEvent(t,{clientX:p[0],clientY:p[1],pointerId:1,isPrimary:true,bubbles:true}));ev("pointerdown",o[0]);o.slice(1).forEach(p=>ev("pointermove",p));ev("pointerup",o[o.length-1])}'''
 JURUS = '''()=>{const j=[...document.querySelectorAll(".jurus button")].filter(b=>!b.disabled);if(j.length)return j[Math.floor(Math.random()*j.length)].click();const t=document.querySelector(".tk");if(t&&!t.disabled)UI.jalanTangkis(Math.random()<.6)}'''
 JAWAB = '''()=>{const Q=s=>[...document.querySelectorAll(s)],u=document.querySelector("#umpan .besar");if(u)return u.click();const d=game.g.dbg&&game.g.dbg(),it=d&&d.item;if(!it||!document.querySelector("#isi"))return;
@@ -48,7 +48,7 @@ JAWAB = '''()=>{const Q=s=>[...document.querySelectorAll(s)],u=document.querySel
  else if(it.j=="urut")for(const s of it.s)Q(".kata2 button").find(b=>b.textContent==s&&!b.disabled)?.click();
  else if(it.j=="susun")for(const s of it.k.s)Q(".suku button").find(b=>b.textContent==s&&!b.disabled)?.click();
  else if(it.j=="pasang"||it.j=="hpasang"){const h=it.j=="hpasang",[a,c]=Q(".pasang>div");it.kk.forEach((q,i)=>{const x=a.children[i];if(x.disabled)return;x.click();[...c.children].find(b=>!b.disabled&&b.textContent==(h?q.t:q.w))?.click()})}
- else if(it.j=="ucap"||it.j=="hucap"){window.__bilang=it.j=="hucap"?it.q.t:it.kal?it.kal.t:it.k.w;document.querySelector("#mic")?.click()}}'''
+ else if(it.j=="ucap"||it.j=="hucap"){const o=Q(".opsi button").find(b=>b.querySelector("img")?.alt==it.k.w);o?o.click():document.querySelector("#mic")?.click()}}'''
 
 HITUNG = '''()=>{const d=game.g.dbg();if(!d.q||!d.siap||d.sibuk)return;if(d.q.j=="suap"){if(d.makan>=d.q.n)return document.querySelector("#cukup")?.click();const o=d.buah.find(o=>o.ada),[x,y]=d.pos2(o.g.position);return game.g.down(x,y)}document.querySelector('[data-v="'+d.q.n+'"]')?.click()}'''
 
