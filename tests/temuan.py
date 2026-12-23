@@ -39,7 +39,7 @@ async def utama():
         # 3. nama Monok
         await g.evaluate("game.go('studio')"); await g.wait_for_timeout(1000); await g.mouse.move(*r); await g.mouse.down(); await g.mouse.move(r[0] + 60, r[1] + 60, steps=6); await g.mouse.move(r[0] - 60, r[1] + 60, steps=6); await g.mouse.up(); await g.click('#sJ'); await g.wait_for_timeout(300)
         ok('nama acak selalu bersih', await g.evaluate("(()=>{for(let i=0;i<400;i++){document.querySelector('#acak').click();if(KataLarang.cek(document.querySelector('#nm').value,true))return false}return true})()"))
-        for n, boleh in (('p3l3r', False), ('Nabi', False), ('Zuzu', True)):
+        for n, boleh in (('p3l3r', False), ('biji', False), ('Nabi', False), ('Zuzu', True)):
             await g.fill('#nm', n); await g.click('#sv'); await g.wait_for_timeout(150); ok('nama Monok ' + ('diterima' if boleh else 'ditolak'), (await g.evaluate('S.gambar.length') == 1) == boleh)
         await c.close()
         # 4. pemain baru dan nama lama

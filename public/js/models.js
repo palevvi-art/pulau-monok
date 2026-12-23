@@ -1,4 +1,4 @@
-// Semua model balok: Oyen, topi, 20 Monok, benda untuk kata, dan isi dunia. Semuanya karakter ciptaan sendiri.
+// Semua model balok: Oyen, topi, 20 Mono, benda untuk kata, dan isi dunia. Semuanya karakter ciptaan sendiri.
 const DK = 0x23262f, PTH = 0xffffff, PK = 0xff9d9d;
 const mata = (v, x, y, z) => { v.box(x, y, z, 2, 3, 1, DK); v.set(x, y + 2, z, PTH + NYALA); }; // panggil dalam mode sym
 const bintangV = (v, y0, z, c, d = 2) => ['....11....', '....11....', '...1111...', '1111111111', '.11111111.', '..111111..', '..111111..', '.111..111.', '.11....11.'].forEach((r, j) => [...r].forEach((q, i) => { if (q === '1') v.box(i - 5, y0 + 8 - j, z, 1, 1, d, c); }));
@@ -39,7 +39,7 @@ function Oyen() {
   k.setHat(S.topi); return k;
 }
 
-/* ---------- 20 Monok: monster kecil terinspirasi buah, hewan, dan alam Nusantara ---------- */
+/* ---------- 20 Mono: monster kecil terinspirasi buah, hewan, dan alam Nusantara ---------- */
 const kaki = (v, c, x = 2, z = 0, w = 3) => v.box(x, 0, z, w, 2, 4, c); // mode sym
 const pipi = (v, x, y, z, c = PK) => v.box(x, y, z, 2, 1, 1, c);
 const mulut = (v, y, z, c = 0x7a3b2e) => v.box(0, y, z, 1, 1, 1, c);
@@ -85,7 +85,7 @@ const MONOK = [
   ['Neoni', 'Menyala terang kalau dipuji', v => { v.rb(0, 0, -3, 4, 4, 6, 0x4a5b80); v.box(0, 2, -3, 4, 1, 6, 0xffd23f).ell(0, 10, 0, 7.4, 7, 7, (x, y) => y > 13 ? 0xb5fbff + NYALA : 0x5fe3f2 + NYALA); v.rb(0, 5, 4, 5, 7, 3, 0xe9feff); mata(v, 2, 8, 7); pipi(v, 3, 6, 7, 0xff9ed8); mulut(v, 6, 7); v.box(7, 8, -1, 2, 2, 2, 0xff8ad0).box(9, 9, -1, 1, 3, 2, 0xff8ad0).box(0, 17, -1, 1, 2, 2, 0xff8ad0); }],
   ['Baja', 'Penjaga kota yang hatinya lembut', v => { v.rb(0, 3, -4, 7, 8, 8, 0x3f64b5); v.rb(0, 11, -4, 6, 7, 8, 0xd6e0ee); v.box(0, 13, 4, 5, 3, 1, 0x1c2b45).box(2, 13, 5, 2, 2, 1, 0x6ff0ff + NYALA).set(3, 14, 5, 0xffffff + NYALA).box(0, 12, 4, 2, 1, 1, 0x7a3b2e).box(4, 12, 4, 1, 1, 1, PK).box(0, 5, 4, 2, 2, 1, 0xff5d7a + NYALA).box(1, 7, 4, 1, 1, 1, 0xff5d7a + NYALA); v.rb(7, 6, -3, 4, 5, 6, 0xffb648); v.box(8, 3, -2, 2, 3, 4, 0xd6e0ee).box(2, 0, -3, 4, 3, 7, 0x2c4788).box(5, 18, -1, 1, 3, 2, 0xffb648); }]
 ].map(([nama, ket, f], i) => ({ i, nama, ket, f, el: ['api', 'daun', 'daun', 'batu', 'air', 'air', 'air', 'batu', 'batu', 'batu', 'angin', 'api', 'daun', 'daun', 'angin', 'api', 'angin', 'batu', 'angin', 'api', 'daun', 'batu', 'angin', 'api', 'air', 'angin', 'angin', 'api', 'air', 'batu'][i], langka: i > 25 ? 0 : i === 25 ? 2 : i > 19 ? 1 : 0 }));
-// Monok tiap dunia: 0-19 untuk lima dunia pertama, 26-29 untuk Kota Robot
+// Mono tiap dunia: 0-19 untuk lima dunia pertama, 26-29 untuk Kota Robot
 const monokDunia = (w, k) => w < 5 ? w * 4 + k : w === 5 ? 26 + k : -1, levelMonok = i => { const w = i > 25 ? 5 : Math.floor(i / 4), k = i > 25 ? i - 26 : i % 4; return w * PER + [2, 4, 6, 8][k]; };
 // nama tiga bentuk: bayi, remaja, besar
 const BENTUK = ['Onde Ondero Ondaraja', 'Rambu Rambuto Rambutara', 'Cendol Cendolin Cendolaga', 'Kelapi Kelapiro Kelaperkasa', 'Ombi Ombara Ombaksara', 'Bintul Bintaru Bintulaga', 'Guri Gurimba Guritala', 'Cangka Cangkaru Cangkaraja', 'Candi Candira Candiraya', 'Krista Kristalo Kristamaya', 'Kelawa Kelawang Kelawardana', 'Lampi Lampiro Lampijar', 'Duri Duriko Duriraja', 'Uta Utaro Utaraga', 'Tarsi Tarsigo Tarsigama', 'Modo Modora Modoraya', 'Cendra Cendrawa Cendramega', 'Cula Culano Culabaja', 'Awani Awanira Awanagara', 'Surya Suryaka Suryaraya', 'Ketupi Ketupiro Ketupraja', 'Gongi Gongga Gongraya', 'Layang Layanga Layangkasa', 'Sambi Sambalo Sambaraja', 'Esteh Estera Estehraya', 'Galaksa Galaksara Galaksiraya', 'Muri Murino Muriraksa', 'Roda Rodaro Rodaraja', 'Neoni Neonara Neonagara', 'Baja Bajaro Bajakara'].map(s => s.split(' '));
@@ -112,7 +112,7 @@ function monokMesh(id, st = tahap(id), kl = S.kilau.includes(id)) {
   return vm(`monok${id}-${st}-${kl}`, .1, v => { v.sym = true; MONOK[id].f(v); if (kl) for (const [k, c] of v.m) { const q = c & 0xffffff; if (q === DK || q === 0xffffff) continue; _c.set(q).offsetHSL(.4, .12, .04); v.m.set(k, _c.getHex() + (c >= NYALA ? NYALA : 0)); } hiasTumbuh(v, MONOK[id].el, st); });
 }
 const BESAR = [.86, 1, 1.16];
-function Monok(i, s = 1, st = tahap(i)) { // tubuh Monok dengan gerak memantul
+function Monok(i, s = 1, st = tahap(i)) { // tubuh Mono dengan gerak memantul
   s *= BESAR[st]; const b = monokMesh(i, st), g = grp(b); g.scale.setScalar(s);
   const k = { g, b, i, t: rnd(6), mode: 'idle', hop() { A.oceh(i); tween(.45, e => { b.position.y = Math.sin(e * Math.PI) * .7; b.rotation.y = e * 6.283; }, E.lin).then(() => { b.rotation.y = 0; }); },
     update(dt) { k.t += dt; const f = k.mode === 'run' ? 11 : k.mode === 'cheer' ? 9 : 2.6, a = k.mode === 'idle' ? .035 : .1, w = Math.sin(k.t * f); b.scale.set(1 - w * a * .6, 1 + w * a, 1 - w * a * .6); if (k.mode !== 'idle') b.position.y = Math.abs(Math.sin(k.t * f * .5)) * .3; } }; return k;

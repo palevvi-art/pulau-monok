@@ -1,4 +1,4 @@
-// Studio gambar: gambar di layar atau foto gambar kertas, lalu jadi Monok balok 3D. Semua diproses di HP, foto tidak dikirim ke mana pun.
+// Studio gambar: gambar di layar atau foto gambar kertas, lalu jadi Mono balok 3D. Semua diproses di HP, foto tidak dikirim ke mana pun.
 const Olah = {
   // pisahkan gambar dari kertas. foto = true: ratakan cahaya dulu supaya bayangan tidak ikut
   grid(cv, foto, peka = 1, N = 22) {
@@ -18,5 +18,5 @@ const Olah = {
 SC.studio = ubah => {
   const { sc, cam, sr } = panggung([0x37b0f0, 0xffe39a, 0xffc0a0]); let kb = null, draf = null, put = 0;
   const tampilkan = (g, meriah) => { draf = g; if (kb) kb.g.removeFromParent(); const i = S.gambar.findIndex(q => q.id === g.id), lama = i >= 0 ? S.gambar[i] : null; if (i >= 0) S.gambar[i] = g; else S.gambar.push(g); kb = Monok(g.id, 1.35); if (i >= 0) S.gambar[i] = lama; else S.gambar.pop(); sc.add(kb.g); popIn(kb.g, kb.g.scale.x, 0, .5); if (meriah) { FX.burst(V(0, 1.6, 0), 36, WARNA, 7, .2); A.s('ajaib', { acak: 0 }); guncang(.2); A.sorak(.2); kb.mode = 'cheer'; wait(2).then(() => { if (kb) kb.mode = 'idle'; }); } };
-  return { area: () => innerHeight <= 700 ? .39 : .44, scene: sc, cam, dbg: () => ({ draf }), tampilkan, start() { A.music('taman'); UI.game('studio', { n: 0, judul: 'Gambar Monok' }); A.say('u_studio'); UI.studio(this, ubah); }, down() { if (kb) { kb.hop(); A.s('hati'); } }, update(dt, T) { if (kb) { kb.update(dt); put += dt; kb.g.rotation.y = Math.sin(put * .8) * .9; } sr.rotation.z += dt * .2; cam.position.set(0, 3, 9.6); cam.lookAt(0, 1.45, 0); } };
+  return { area: () => innerHeight <= 700 ? .39 : .44, scene: sc, cam, dbg: () => ({ draf }), tampilkan, start() { A.music('taman'); UI.game('studio', { n: 0, judul: 'Gambar Mono' }); A.say('u_studio'); UI.studio(this, ubah); }, down() { if (kb) { kb.hop(); A.s('hati'); } }, update(dt, T) { if (kb) { kb.update(dt); put += dt; kb.g.rotation.y = Math.sin(put * .8) * .9; } sr.rotation.z += dt * .2; cam.position.set(0, 3, 9.6); cam.lookAt(0, 1.45, 0); } };
 };

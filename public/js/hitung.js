@@ -1,4 +1,4 @@
-// Kebun Hitung: kasih makan Monok sebanyak yang dia minta, hitung buahnya, lalu tambah, kurang, dan kali.
+// Kebun Hitung: kasih makan Mono sebanyak yang dia minta, hitung buahnya, lalu tambah, kurang, dan kali.
 // Semua angka punya buahnya: anak boleh mengetuk buah untuk menghitung sebelum menjawab.
 const ucapAngka = n => n <= 20 ? ['c_a' + n] : ['c_a' + Math.floor(n / 10) * 10, ...(n % 10 ? ['c_a' + n % 10] : [])];
 function soalHitung(L) {

@@ -1,5 +1,5 @@
 // Tamu harian, album stiker, dan laporan mingguan.
-// Tamu: satu Monok mampir tiap hari dengan tantangan pendek. Tidak ada hukuman atau hitungan beruntun kalau absen.
+// Tamu: satu Mono mampir tiap hari dengan tantangan pendek. Tidak ada hukuman atau hitungan beruntun kalau absen.
 const nomorHari = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
 const tamuHariIni = () => { const h = nomorHari(), semua = [...Array(20).keys(), 26, 27, 28, 29].filter(i => i !== S.teman); return { id: semua[(h * 7 + 3) % semua.length], jenis: h % 2 ? 'hitung' : 'ucap', sudah: S.tamu === hariIni() }; };
 const mulaiTamu = () => { const t = tamuHariIni(), L = { n: 'tamu', tipe: 'tamu', tamu: t.id, ronde: 3, soal: 4 }; go(t.jenis, t.jenis === 'ucap' ? 'tamu' : L); };

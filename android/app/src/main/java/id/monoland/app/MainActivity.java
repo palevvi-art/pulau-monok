@@ -92,10 +92,15 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true); // untuk membaca foto yang dipilih
         s.setGeolocationEnabled(false);
-        s.setSupportZoom(false);
+        // APK tes sengaja mengizinkan zoom, meniru Chrome yang disetel "paksa zoom", supaya pengamannya di dalam game bisa diuji
+        boolean tes = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        s.setSupportZoom(tes);
+        s.setBuiltInZoomControls(tes);
+        s.setDisplayZoomControls(false);
+        s.setUseWideViewPort(true);
         s.setTextZoom(100); // ukuran huruf sistem yang besar tidak merusak papan soal
         s.setBlockNetworkLoads(true);
-        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
+        WebView.setWebContentsDebuggingEnabled(tes);
         web.addJavascriptInterface(new Jembatan(), "MonokApp");
         web.setWebViewClient(new Klien());
         web.setWebChromeClient(new Layar());

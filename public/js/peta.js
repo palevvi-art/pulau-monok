@@ -8,7 +8,7 @@ SC.peta = arg => {
   // tanah balok, tinggi rumput 0
   const v = new Vox(), P = JALUR.map(p => V(p[0], 0, p[1])), s = .5, jarak = (x, z) => { let m = 9; for (let i = 0; i < P.length - 1; i++) { const a = P[i], c = P[i + 1], dx = c.x - a.x, dz = c.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1); m = Math.min(m, Math.hypot(x - a.x - dx * t, z - a.z - dz * t)); } return m; };
   const tepi = (x, z) => ((x / 6.6) ** 2 + ((z - .2) / 10.6) ** 2) + Math.sin(x * 1.3 + w) * .05 + Math.sin(z * 1.1 + w * 2) * .06;
-  // gundukan kecil; hiasan dan Monok tidak boleh ditaruh di dalamnya
+  // gundukan kecil; hiasan dan Mono tidak boleh ditaruh di dalamnya
   const TM = [2.9, 8], gundukX = (x, z, e, d) => Math.hypot((x + .5) * s - TM[0], (z + .5) * s - TM[1]) > 1.6 && e < .97 && e > .5 && d > 1.9 && Math.sin(x * .7 + w) + Math.cos(z * .6 - w) > 1.15, gunduk = (X, Z) => gundukX(Math.floor(X / s), Math.floor(Z / s), tepi((Math.floor(X / s) + .5) * s, (Math.floor(Z / s) + .5) * s), jarak((Math.floor(X / s) + .5) * s, (Math.floor(Z / s) + .5) * s)), rata = (X, Z, r = .6) => ![[0, 0], [r, r], [-r, r], [r, -r], [-r, -r], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => gunduk(X + a, Z + b) || tepi(X + a, Z + b) > .93);
   for (let x = -15; x < 15; x++) for (let z = -24; z < 24; z++) { const X = (x + .5) * s, Z = (z + .5) * s, e = tepi(X, Z), d = jarak(X, Z); for (let y = 0; y > -9; y--) if (e < 1 - Math.max(0, -y - 2) * .09) v.set(x, y - 1, z, y === 0 ? (d < .62 ? b.jalan : b.top[(x + z) & 1]) : b.tanah[(x * 3 + y + z * 2) & 1]); if (gundukX(x, z, e, d)) v.set(x, 0, z, b.top[(x + z + 1) & 1]); }
   sc.add(voxOwn(v, s));
@@ -30,7 +30,7 @@ SC.peta = arg => {
     const h = new THREE.Mesh(geo('hit', () => new THREE.SphereGeometry(1.25, 8, 6)), new THREE.MeshBasicMaterial({ visible: false })); h.position.y = .7; h.userData.n = n; g.add(h); sc.add(g); return { g, ig, h, n, L, buka, kini };
   });
   const di = clamp(S.maju - 1 - w * PER, 0, PER - 1), K = Oyen(); let pos = W0 === w ? di : 0; at(K.g, P[pos].x, .4, P[pos].z + .1, .78); sc.add(K.g);
-  // Monok yang sudah jadi teman berkeliaran di pulaunya
+  // Mono yang sudah jadi teman berkeliaran di pulaunya
   const kb = []; if (w < 6) for (let i = 0; i < 4; i++) { const id = monokDunia(w, i); if (!S.monok.includes(id) || id === S.teman) continue; const k = Monok(id, .62), q = pick(kos.filter(p => jarak(p[0], p[2]) > 1.5 && p[2] > -6)) || [0, 0, 9]; at(k.g, q[0] + .7, 0, q[2] + .5); k.tuju = null; k.tidur = rnd(1, 5); sc.add(k.g); kb.push(k); }
   const tm = S.teman !== null ? Monok(S.teman, .55) : null; if (tm) { tm.g.position.copy(K.g.position).add(V(.95, -.38, .75)); sc.add(tm.g); } let jalan = false, idle = 0, camT = 0, sx = 0, diam = 0;
   // tamu harian menunggu di tepi pulau, dengan tanda seru di atas kepalanya

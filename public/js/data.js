@@ -2,7 +2,7 @@
 /* ---------- kata: s = suku kata, a = nama suara suku kata (e pepet memakai akhiran 0) ---------- */
 const KATA = {};
 const kata = (t, ...l) => l.forEach(q => { const [s, a] = q.split('|'); const p = s.split('-'); KATA[p.join('')] = { w: p.join(''), s: p, a: a ? a.split('-') : p, t }; });
-kata(1, 'bo-la', 'bu-ku', 'to-pi', 'ro-ti', 'me-ja', 'da-du', 'pa-lu', 'su-su', 'ke-ju', 'ka-yu', 'sa-pu', 'ba-ju', 'sa-pi', 'ma-du');
+kata(1, 'bo-la', 'bu-ku', 'to-pi', 'ro-ti', 'me-ja', 'da-du', 'pa-lu', 'su-su', 'ke-ju|ke0-ju', 'ka-yu', 'sa-pu', 'ba-ju', 'sa-pi', 'ma-du');
 kata(2, 'gu-ri-ta', 'se-pa-tu|se0-pa-tu', 'ke-la-pa|ke0-la-pa', 'ke-re-ta|ke0-re-ta', 'ce-la-na|ce0-la-na', 'pe-pa-ya|pe0-pa-ya');
 kata(3, 'i-kan', 'bu-lan', 'po-hon', 'ka-pal', 'ru-mah', 'pa-yung', 'mas-jid', 'je-ruk|je0-ruk');
 // tingkat SD: bunyi ng/ny dan konsonan di tengah kata, lalu kata panjang
@@ -56,7 +56,7 @@ const TULIS_ARAB = [['alif', 'ba', 'ta', 'tsa'], ['alif', 'ba', 'ta', 'tsa'], ['
 
 /* ---------- level ---------- */
 const POLA = ['baca', 'ngaji', 'nulis', 'ucapB', 'hitung', 'ucapN', 'nulisA', 'bos'], PER = 8, TAMAT = 48;
-const INFO = { baca: ['Jalan Suku Kata', 'Lari dan kumpulkan suku kata'], ngaji: ['Lentera Masjid', 'Dengar lalu pilih hurufnya'], nulis: ['Kereta Huruf', 'Tarik kereta, tulis hurufnya'], nulisA: ['Rel Hijaiyah', 'Tulis hijaiyah dari kanan'], ucapB: ['Ajak Monok: baca', 'Baca dan ucapkan katanya'], ucapN: ['Ajak Monok: ngaji', 'Ucapkan huruf hijaiyah'], bos: ['Tanding Penjaga', 'Tanding persahabatan lawan Monok besar'], tanding: ['Tanding bebas', 'Adu jurus lewat soal'], hitung: ['Kebun Hitung', 'Hitung buahnya, kasih makan Monok'], hafal: ['Hafalan', 'Dengar, tirukan, lalu susun'], tamu: ['Tamu hari ini', 'Bantu tamu kita, yuk'], ulang: ['Latihan hari ini', 'Mengulang yang masih susah'] };
+const INFO = { baca: ['Jalan Suku Kata', 'Lari dan kumpulkan suku kata'], ngaji: ['Lentera Masjid', 'Dengar lalu pilih hurufnya'], nulis: ['Kereta Huruf', 'Tarik kereta, tulis hurufnya'], nulisA: ['Rel Hijaiyah', 'Tulis hijaiyah dari kanan'], ucapB: ['Ajak Mono: baca', 'Baca dan ucapkan katanya'], ucapN: ['Ajak Mono: ngaji', 'Ucapkan huruf hijaiyah'], bos: ['Tanding Penjaga', 'Tanding persahabatan lawan Mono besar'], tanding: ['Tanding bebas', 'Adu jurus lewat soal'], hitung: ['Kebun Hitung', 'Hitung buahnya, kasih makan Mono'], hafal: ['Hafalan', 'Dengar, tirukan, lalu susun'], tamu: ['Tamu hari ini', 'Bantu tamu kita, yuk'], ulang: ['Latihan hari ini', 'Mengulang yang masih susah'] };
 function level(n) {
   const w = Math.floor((n - 1) / PER), p = (n - 1) % PER, tipe = w === 0 && p === 6 && !(AKU() && AKU().umur > 5) ? 'nulis' : POLA[p];
   const um = AKU() ? AKU().umur : 5, gs = um >= 8 ? 7 : um === 7 ? 4 : um === 6 ? 1 : 0, cw = w + gs; // umur menentukan materi mulai dari mana

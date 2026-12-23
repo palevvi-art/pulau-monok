@@ -1,4 +1,4 @@
-// Ajak Monok: latihan singkat campuran (dengar, pilih, susun, cocokkan, ucapkan). Tiap jawaban benar, Monok melompat mendekat.
+// Ajak Mono: latihan singkat campuran (dengar, pilih, susun, cocokkan, ucapkan). Tiap jawaban benar, Mono melompat mendekat.
 /* ---------- mikrofon ---------- */
 const Mik = {
   mati: false, // mati = tidak tersedia di tempat ini

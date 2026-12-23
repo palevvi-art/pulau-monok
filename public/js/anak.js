@@ -38,6 +38,6 @@ function hiasTema(sc) {
   [[-14, 10, -36, 0], [15, 12, -40, 1], [2, 19, -48, 2]].slice(0, Math.max(2, l.length)).forEach(([x, y, z, i]) => { if (l[0] === 'pelangi' && i) return; const w = l[i % l.length], o = grp(benda(w)); at(o, w === 'pelangi' ? 0 : x, y, z, w === 'pelangi' ? 5 : 2.4); o.traverse(q => { q.castShadow = false; }); if (w === 'pesawat' || w === 'helikopter') o.rotation.y = 1.571; o.userData = { langit: true, x, y, f: i * 2, w }; sc.add(o); sc.userData.terbang.push(o); });
 }
 function gerakLangit(sc, T) { for (const o of sc.userData.terbang || []) { const u = o.userData; if (u.w === 'pesawat' || u.w === 'helikopter') o.position.x = (u.x + T * 2.2 + 40) % 80 - 40; if (u.w === 'planet') o.rotation.y = T * .3; if (u.w !== 'pelangi') o.position.y = u.y + Math.sin(T * .8 + u.f) * .7; } }
-// gambar pemain = Monok yang sedang menemaninya
+// gambar pemain = Mono yang sedang menemaninya
 const fotoAku = () => S.teman !== null ? fotoMonok(S.teman) : thumb('hat' + S.topi, () => Oyen().g), fotoPemain = p => p.id === PROFIL.aktif ? fotoAku() : p.foto || thumb('hatnone', () => { const o = S.topi; S.topi = 'none'; const k = Oyen(); S.topi = o; return k.g; });
-const AWALMONOK = [20, 22, 21]; // pilihan Monok pertama
+const AWALMONOK = [20, 22, 21]; // pilihan Mono pertama

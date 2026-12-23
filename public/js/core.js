@@ -18,11 +18,11 @@ const sopankan = p => { if (p && KataLarang.cek(p.nama)) { let n = 'Teman', i = 
 const AKU = () => PROFIL.list.find(p => p.id === PROFIL.aktif) || null, kunciS = (id = PROFIL.aktif) => id ? KEY + '-' + id : KEY, simpanProfil = () => { try { localStorage.setItem('monok-profil', JSON.stringify(PROFIL)); } catch (e) { } };
 const TEMA = [{ id: 'kebun', nama: 'Kebun', bio: 0, sun: '#c5ea6b', baju: 0x57b947 }, { id: 'laut', nama: 'Laut', bio: 1, sun: '#7fe3ee', baju: 0x1a8fd1 }, { id: 'angkasa', nama: 'Angkasa', bio: 2, sun: '#cdbcff', baju: 0x7a5bd6 }, { id: 'rimba', nama: 'Rimba dino', bio: 3, sun: '#ffc05c', baju: 0xe8742c }, { id: 'awan', nama: 'Negeri awan', bio: 4, sun: '#ffbfd9', baju: 0xe85a8c }, { id: 'robot', nama: 'Kota robot', bio: 5, sun: '#86efb9', baju: 0x2a9d8f }];
 const tema = () => { const p = AKU(); return p ? TEMA.find(t => t.id === p.tema) || null : null; }, bioKe = w => (w + (tema() ? tema().bio : 0)) % 6, pakaiTema = () => { const t = tema(); document.documentElement.style.setProperty('--sun', t ? t.sun : '#ffc928'); const g = t && t.id === 'angkasa'; Object.assign(BIO[2], g ? { nama: 'Planet Kristal', air: 0x1c1550 } : { nama: 'Gua Kristal', air: 0x2fd6d6 }); };
-const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], stat: {}, kotak: {}, musik: true, suara: true, maju: 1, nilai: {}, monok: [], teman: null, hari: {}, mic: null, lanjut: 0, xp: {}, kilau: [], telur: 0, telurKe: 0, gambar: [], tumbuh: null, menang: 0, makan: {}, batas: 0, bonus: 0, main: { h: '', dtk: 0 }, stiker: [], hafal: {}, tamu: '' }), S = AWAL();
+const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], stat: {}, kotak: {}, musik: true, suara: true, tenang: false, maju: 1, nilai: {}, monok: [], teman: null, hari: {}, mic: null, lanjut: 0, xp: {}, kilau: [], telur: 0, telurKe: 0, gambar: [], tumbuh: null, menang: 0, makan: {}, batas: 0, bonus: 0, main: { h: '', dtk: 0 }, stiker: [], hafal: {}, tamu: '' }), S = AWAL();
 // simpanan rusak? pakai cadangan terakhir yang masih terbaca
 function muatS() {
   const k = kunciS(), baca = q => { try { const d = JSON.parse(localStorage.getItem(q) || 'null'); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } }, d = baca(k) || baca(k + '-cad');
-  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; delete S.mutu; delete S.kual; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; S.gambar.forEach(g => { if (g && KataLarang.cek(g.nama, true)) g.nama = 'Monok'; }); if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!Array.isArray(S.stiker)) S.stiker = []; if (!S.hafal || typeof S.hafal !== 'object') S.hafal = {}; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
+  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; delete S.mutu; delete S.kual; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; S.gambar.forEach(g => { if (g && KataLarang.cek(g.nama, true)) g.nama = 'Mono'; if (g && g.nama === 'Monok') g.nama = 'Mono'; }); if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!Array.isArray(S.stiker)) S.stiker = []; if (!S.hafal || typeof S.hafal !== 'object') S.hafal = {}; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
   if (d) try { localStorage.setItem(k + '-cad', JSON.stringify(S)); } catch (e) { }
 }
 muatS();
@@ -36,7 +36,7 @@ function bersihkan() { // buang gambar kecil milik pemain lain
 }
 // mulai dari awal: simpanan lama disimpan dulu supaya masih bisa dikembalikan
 function resetPemain(simpanGambar) {
-  const g = S.gambar, set = { musik: S.musik, suara: S.suara, batas: S.batas, mic: S.mic }; tulis(); try { localStorage.setItem('monok-sebelum', JSON.stringify({ id: PROFIL.aktif, t: Date.now(), d: S })); } catch (e) { }
+  const g = S.gambar, set = { musik: S.musik, suara: S.suara, tenang: S.tenang, batas: S.batas, mic: S.mic }; tulis(); try { localStorage.setItem('monok-sebelum', JSON.stringify({ id: PROFIL.aktif, t: Date.now(), d: S })); } catch (e) { }
   for (const k in S) delete S[k]; Object.assign(S, AWAL(), set); if (simpanGambar) S.gambar = g; const p = AKU(); if (p) delete p.foto; simpanProfil(); kotor = kotor || 1; tulis(); bersihkan();
 }
 const sebelumReset = () => { try { const q = JSON.parse(localStorage.getItem('monok-sebelum') || 'null'); return q && q.id === PROFIL.aktif && q.d ? q : null; } catch (e) { return null; } };
@@ -48,7 +48,7 @@ addEventListener('pagehide', tulis); document.addEventListener('visibilitychange
 // kode pindah HP: seluruh simpanan sebagai teks, diperiksa sebelum dipakai
 const buatKode = (s, p) => 'MONOK1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...s, mic: null, _p: p ? { ...p, foto: undefined } : undefined }))));
 const simpanKode = () => buatKode(S, AKU());
-function bacaKode(t) { try { const d = JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^(KIKO1|MONOK1)\./, '').replace(/\s/g, '')))), (k, v) => typeof v === 'string' ? v.replace(/[<>"'&`]/g, '') : v); if (d && d._p && !(typeof d._p.nama === 'string' && TEMA.some(t => t.id === d._p.tema) && Number.isFinite(d._p.umur))) delete d._p; if (d && d._p) sopankan(d._p); if (d && Array.isArray(d.gambar)) d.gambar.forEach(g => { if (g && KataLarang.cek(g.nama, true)) g.nama = 'Monok'; }); if (d && d.kubi && !d.monok) { d.monok = d.kubi; delete d.kubi; } return d && typeof d === 'object' && Number.isFinite(d.maju) && Number.isFinite(d.bintang) && Array.isArray(d.monok) && d.monok.every(k => Number.isInteger(k) || typeof k === 'string') ? { ...AWAL(), ...d } : null; } catch (e) { return null; } }
+function bacaKode(t) { try { const d = JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^(KIKO1|MONOK1)\./, '').replace(/\s/g, '')))), (k, v) => typeof v === 'string' ? v.replace(/[<>"'&`]/g, '') : v); if (d && d._p && !(typeof d._p.nama === 'string' && TEMA.some(t => t.id === d._p.tema) && Number.isFinite(d._p.umur))) delete d._p; if (d && d._p) sopankan(d._p); if (d && Array.isArray(d.gambar)) d.gambar.forEach(g => { if (g && KataLarang.cek(g.nama, true)) g.nama = 'Mono'; if (g && g.nama === 'Monok') g.nama = 'Mono'; }); if (d && d.kubi && !d.monok) { d.monok = d.kubi; delete d.kubi; } return d && typeof d === 'object' && Number.isFinite(d.maju) && Number.isFinite(d.bintang) && Array.isArray(d.monok) && d.monok.every(k => Number.isInteger(k) || typeof k === 'string') ? { ...AWAL(), ...d } : null; } catch (e) { return null; } }
 // catat jawaban pertama tiap soal, untuk Catatan Orang Tua
 // kotak = jadwal ulang (Leitner): benar naik kotak dan jaraknya makin lama, salah kembali ke kotak 0
 const JARAK = [0, 1, 2, 4, 8, 16];
@@ -77,10 +77,12 @@ let mutu = LOW ? 2 : (q => Array.isArray(q) && Number.isInteger(q[0]) ? clamp(q[
 const resolusi = m => { const asli = devicePixelRatio || 1, d = Math.min(SENTUH ? asli : Math.max(asli, 1.5), MUTU[m][0]); return Math.min(d, Math.sqrt(6e6 / (innerWidth * innerHeight))); }; // batas 6 juta titik untuk tablet besar
 const pasangMutu = () => { DPR = LOW ? 1 : resolusi(mutu); }; pasangMutu();
 let W = 1, H = 1, G = null; // G = game/adegan yang sedang jalan
+// ukuran layar tempat game digambar. innerWidth ikut berubah kalau halamannya sedang dizoom, badan halaman tidak
+const lebarL = () => document.body.clientWidth || innerWidth, tinggiL = () => document.body.clientHeight || innerHeight;
 function size() {
   jeda = false;
   // adegan latihan hanya memakai bagian atas layar; bawahnya untuk soal
-  W = innerWidth; H = Math.round(innerHeight * (G && G.area ? G.area() : 1)); canvas.style.height = H + 'px'; pasangMutu(); R.setPixelRatio(DPR); R.setSize(W, H, false);
+  W = lebarL(); H = Math.round(tinggiL() * (G && G.area ? G.area() : 1)); canvas.style.height = H + 'px'; pasangMutu(); R.setPixelRatio(DPR); R.setSize(W, H, false);
   if (G) fit(G.cam);
 }
 // kamera: jaga agar lebar minimum tetap kelihatan di HP tegak
@@ -89,7 +91,7 @@ function fit(cam) {
   const hv = 2 * Math.atan(Math.tan((u.h || 50) * Math.PI / 360) / a) * 180 / Math.PI;
   cam.fov = Math.max(u.v || 45, Math.min(hv, 82)); cam.updateProjectionMatrix();
 }
-let ukT = 0; addEventListener('resize', () => { clearTimeout(ukT); ukT = setTimeout(() => { if (innerWidth !== W || Math.round(innerHeight * (G && G.area ? G.area() : 1)) !== H) size(); }, 80); });
+let ukT = 0; addEventListener('resize', () => { clearTimeout(ukT); ukT = setTimeout(() => { if (lebarL() !== W || Math.round(tinggiL() * (G && G.area ? G.area() : 1)) !== H) size(); }, 80); });
 const mkCam = (h, v) => { const c = new THREE.PerspectiveCamera(50, 1, .1, 300); c.userData = { h, v }; return c; };
 
 /* ---------- bahan & bentuk ---------- */
@@ -173,8 +175,8 @@ function textTex(t, font = LATIN, col = '#17324d', wide = 1, bg) {
   const c = document.createElement('canvas'); const HD = 1.6, lb = 256 * wide; c.width = Math.round(lb * HD); c.height = Math.round(256 * HD); const x = c.getContext('2d'); x.scale(HD, HD);
   if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(8, 48, lb - 16, 160, 80); x.fill(); }
   x.font = font; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  const m = x.measureText(t), w = m.width, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, s = Math.min(1.25, (lb - (bg && wide > 1 ? 70 : 40)) / w, (bg && wide > 1 ? 112 : 214) / h);
-  x.translate(lb / 2, 128); x.scale(s, s); x.fillText(t, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+  const m = x.measureText(t), w = Math.max(m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight), h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, s = Math.min(1.25, (lb - (bg && wide > 1 ? 70 : 40)) / w, (bg && wide > 1 ? 112 : 214) / h);
+  x.translate(lb / 2, 128); x.scale(s, s); x.fillText(t, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; q.anisotropy = 8; return _t[k] = q;
 }
 const _tm = {};
@@ -262,7 +264,7 @@ const A = {
     } if (me === this.id) this.cur = null;
   },
   bisu: false, redup(v, t) { if (S.musik && !this.bisu) this.mus.gain.setTargetAtTime(v, this.ctx.currentTime, t); },
-  // suara Monok: ocehan pendek dengan nada khas tiap Monok, tidak memotong suara Oyen
+  // suara Mono: ocehan pendek dengan nada khas tiap Mono, tidak memotong suara Oyen
   oceh(id, m) { const q = 'k_' + (m === undefined ? Math.floor(rnd(10)) : m), s = SUARA_A[q]; if (!this.buf || !this.buf[0] || !S.suara || !s) return; const h = typeof id === 'number' ? id : [...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0) & 255, 7), b = this.ctx.createBufferSource(), g = this.ctx.createGain(); b.buffer = this.buf[0]; b.playbackRate.value = .86 + (h * 7 % 11) / 11 * .5 + rnd(-.03, .03); g.gain.value = .8; b.connect(g); g.connect(this.vo); b.start(0, s[0], s[1]); },
   coin(n = 0) { this.nada('koin', PENTA[n % 11] - 5, .6); getar(8); }, ok() { this.s('benar', { acak: 0 }); getar([12, 30, 18]); }, no() { this.s('salah', { acak: 0, v: .8 }); getar(35); },
   hop() { this.s('lompat', { v: .7 }); }, land() { this.s('mendarat', { v: .8 }); getar(10); }, tap() { this.s('ketuk'); getar(6); }, whoosh() { this.s('desir'); }, tut() { this.s('tut', { acak: 0 }); }, chug() { this.s('chug', { acak: .12 }); }, win() { this.s('menang', { acak: 0 }); this.sorak(.5); getar([20, 40, 20, 40, 60]); },
@@ -279,7 +281,8 @@ const A = {
 const muatSuara = () => ['suara-a', 'suara-b', 'sfx', 'suara-c'].map(f => fetch('audio/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
 try { A.data = muatSuara(); } catch (e) { }
 /* ---------- guncangan kamera ---------- */
-let gempa = 0; const guncang = (v = .25) => { gempa = Math.max(gempa, v); getar(Math.round(v * 120)); };
+const pakaiTenang = () => document.body.classList.toggle('tenang', !!S.tenang);
+let gempa = 0; const tenang = () => !!S.tenang || KURANGI.matches, KURANGI = matchMedia('(prefers-reduced-motion:reduce)'), guncang = (v = .25) => { if (!tenang()) gempa = Math.max(gempa, v * .6); getar(Math.round(v * 120)); };
 const puji = () => 'u_p' + Math.floor(rnd(5)), ups = () => 'u_o' + Math.floor(rnd(3));
 
 /* ---------- pindah adegan ---------- */
@@ -304,11 +307,33 @@ async function go(name, arg) {
 // masukan sentuh: posisi layar -> adegan
 const ray = new THREE.Raycaster(), nd = new THREE.Vector2();
 const cast = (x, y) => { nd.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(nd, G.cam); return ray; };
-const PT = { on: false };
-canvas.addEventListener('pointerdown', e => { if (!G || busy || paused || (PT.on && !e.isPrimary)) return; PT.on = true; PT.x = e.clientX; PT.y = e.clientY; PT.id = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch (_) { } G.down && G.down(e.clientX, e.clientY); });
-canvas.addEventListener('pointermove', e => { if (!PT.on || e.pointerId !== PT.id || !G) return; (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).concat(e).forEach(q => G.move && G.move(q.clientX, q.clientY)); });
-const up = e => { if (!PT.on || e.pointerId !== PT.id) return; PT.on = false; G && G.up && G.up(e.clientX, e.clientY, e.clientX - PT.x, e.clientY - PT.y); };
-canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); addEventListener('blur', () => { PT.on = false; });
+const PT = { on: false, gerak: 0, cubit: 0 }, JARI = new Map(); // jari yang sedang menempel di dunia 3D
+const renggang = () => { const [a, b] = [...JARI.values()]; return Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+canvas.addEventListener('pointerdown', e => {
+  if (!G || busy || paused) return; if (e.isPrimary) JARI.clear(); JARI.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+  if (G.cubit && JARI.size === 2) { if (PT.on) { PT.on = false; G.batal && G.batal(); } PT.cubit = renggang(); G.cubit(1, true); return; } if (PT.cubit) return;
+  if (PT.on && performance.now() - PT.gerak < 250) return; // jari pertama sedang menarik sesuatu. Kalau cuma menempel (jempol yang memegang HP), jari baru yang dipakai
+  PT.on = true; PT.x = e.clientX; PT.y = e.clientY; PT.id = e.pointerId; PT.gerak = 0; G.down && G.down(e.clientX, e.clientY);
+});
+canvas.addEventListener('pointermove', e => {
+  if (JARI.has(e.pointerId)) JARI.set(e.pointerId, [e.clientX, e.clientY]); if (PT.cubit) { if (JARI.size > 1 && G && G.cubit) G.cubit(renggang() / PT.cubit); return; }
+  if (!PT.on || e.pointerId !== PT.id || !G) return; if (Math.hypot(e.clientX - PT.x, e.clientY - PT.y) > 8) PT.gerak = performance.now(); (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).concat(e).forEach(q => G.move && G.move(q.clientX, q.clientY));
+});
+const up = e => { JARI.delete(e.pointerId); if (PT.cubit) { if (!JARI.size) PT.cubit = 0; return; } if (!PT.on || e.pointerId !== PT.id) return; PT.on = false; G && G.up && G.up(e.clientX, e.clientY, e.clientX - PT.x, e.clientY - PT.y); };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); addEventListener('blur', () => { PT.on = false; PT.cubit = 0; JARI.clear(); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (G && G.gulir && !busy && !paused) G.gulir(e.deltaY); }, { passive: false });
+/* Zoom halaman. Chrome Android punya setelan "paksa zoom" dan Safari iPhone mengabaikan larangan zoom, jadi tiap ketukan cepat
+   membuat seluruh layar membesar-mengecil. Ketukan kedua dan cubitan ditahan di sini; tombolnya tetap ditekan lewat click(). */
+(() => {
+  const L = new Map(), bebas = t => !!(t.closest && t.closest('input,textarea')), o = { passive: false, capture: true }; let t0 = 0, x0 = 0, y0 = 0;
+  document.addEventListener('touchstart', e => { const tahan = e.cancelable && !bebas(e.target) && (e.target === canvas || e.touches.length > 1); if (tahan) e.preventDefault(); if (e.touches.length === e.changedTouches.length) L.clear(); for (const q of e.changedTouches) L.set(q.identifier, [q.clientX, q.clientY, tahan]); }, o);
+  document.addEventListener('touchmove', e => { if (e.cancelable && e.touches.length > 1) e.preventDefault(); }, o);
+  document.addEventListener('touchend', e => { for (const q of e.changedTouches) {
+    const s = L.get(q.identifier), n = performance.now(); L.delete(q.identifier); if (!s || Math.hypot(q.clientX - s[0], q.clientY - s[1]) > 16) continue;
+    const cepat = n - t0 < 450 && Math.hypot(q.clientX - x0, q.clientY - y0) < 120; t0 = n; x0 = q.clientX; y0 = q.clientY; if (bebas(q.target) || q.target === canvas || !(cepat || s[2]) || !e.cancelable) continue;
+    e.preventDefault(); const b = q.target.closest && q.target.closest('button,a,label') || q.target; if (b.isConnected && b.click) b.click();
+  } }, o);
+})();
 addEventListener('keydown', e => { if (G && !busy && !paused && G.key) G.key(e.key); });
 
 /* ---------- putaran utama ---------- */

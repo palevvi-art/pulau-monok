@@ -1,4 +1,4 @@
-// Tanding persahabatan: pilih jurus, jawab soalnya, lalu Monok beraksi. Lawan dibuat geli sampai menyerah; tidak ada yang terluka.
+// Tanding persahabatan: pilih jurus, jawab soalnya, lalu Mono beraksi. Lawan dibuat geli sampai menyerah; tidak ada yang terluka.
 const PARTIKEL = { // peluru jurus tiap elemen: [bentuk, melengkung, menyebar]
   api: { n: 10, up: 1.4, s: .3, sfx: 'api' }, air: { n: 12, up: 2.4, s: .26, sfx: 'air' }, daun: { n: 14, up: 1.8, s: .24, sfx: 'daun' }, batu: { n: 7, up: 3.6, s: .38, sfx: 'batu' }, angin: { n: 16, up: .9, s: .22, sfx: 'angin' }
 };

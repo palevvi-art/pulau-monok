@@ -12,7 +12,7 @@ const bayanganBulat = (n = 40) => {
 };
 const BYG = { coin: .75, syl: 1.9, peti: 1.9, log: 2.3, jeli: 1.7, magnet: 1.3, roket: 1.3 };
 SC.baca = n => {
-  const L = level(n), b = BIO[L.bio], sc = new THREE.Scene(), cam = mkCam(52, 56), byg = bayanganBulat(); langitDunia(sc, b, 34, 84).castShadow = false; sc.add(byg.m); bend.value = .0022;
+  const L = level(n), b = BIO[L.bio], sc = new THREE.Scene(), cam = mkCam(52, 56), byg = bayanganBulat(); langitDunia(sc, b, 34, 84).castShadow = false; for (const o of sc.userData.terbang || []) if (o.userData.w === 'pelangi') o.visible = false; /* menyembul di balik kartu kata */ sc.add(byg.m); bend.value = .0022;
   const LX = 2.1, K = Oyen(); K.g.rotation.y = Math.PI; K.mode = 'run'; sc.add(K.g); const tm = S.teman !== null ? Monok(S.teman, .5) : null; if (tm) { tm.g.rotation.y = Math.PI; tm.mode = 'run'; sc.add(tm.g); }
   // jalan balok: pola berulang tiap dua balok, jadi cukup digeser
   const v = new Vox(); for (let z = -96; z < 14; z++) { for (let x = -3; x < 3; x++) v.set(x, -1, z, b.jalur[Math.floor((x + 3) / 2)][(x + z) & 1]); for (const x of [-4, 3]) { v.set(x, -1, z, b.tanah[0]); v.set(x, 0, z, z & 1 ? 0xffffff : b.top[0]); } if ((z & 3) === 0) for (let x = -4; x < 4; x++) v.set(x, -2, z, b.tanah[1]); }
@@ -79,7 +79,7 @@ SC.baca = n => {
         const t = things[i], o = t.o; if (!o.parent) { things.splice(i, 1); continue; } o.position.z += d; const z = o.position.z, dx = Math.abs(K.g.position.x - o.position.x);
         if (t.type === 'coin') { o.rotation.y += 3 * dt; if (busur && t.busur === busur.id) { o.position.z = -sp * (t.tb - busur.t); if (o.position.z > -5) o.position.x = damp(o.position.x, K.g.position.x, 10, dt); } else if (t.rk && z > -5) o.position.x = damp(o.position.x, K.g.position.x, 10, dt); else if (magnet && z > -13 && z < 1) { o.position.x = damp(o.position.x, K.g.position.x, 9, dt); o.position.y = damp(o.position.y, y + .9, 9, dt); } if (Math.abs(o.position.z) < .9 && Math.abs(K.g.position.x - o.position.x) < 1.3 && Math.abs(y + .9 - o.position.y) < 1.75) { A.coin(combo++); addStar(1); dapat++; FX.burst(o.position, 4, 0xffd23f, 3, .1); o.removeFromParent(); things.splice(i, 1); continue; } }
         else if (t.type === 'syl') {
-          o.position.y = 1.1 + Math.sin(T * 3 + t.l) * .08; if (t.tukar && z > -34) { const g = things.filter(q => q.id === t.id && q.type === 'syl'); g.forEach(q => { q.tukar = false; }); if (g.length > 1) { const aman = shuffle(g.flatMap((p, i) => g.slice(i + 1).map(q => [p, q]))).find(([p, q]) => !KataLarang.cek([...g].sort((a, b) => (a === p ? q.l : a === q ? p.l : a.l) - (b === p ? q.l : b === q ? p.l : b.l)).map(o => o.t).join(''))); if (aman) { const [p, q] = aman, a = p.o.position.x, c = q.o.position.x; A.whoosh(); [p.l, q.l] = [q.l, p.l]; tween(.55, e => { p.o.position.x = lerp(a, c, e); q.o.position.x = lerp(c, a, e); }, E.io); } } }
+          o.position.y = 1.1 + Math.sin(T * 3 + t.l) * .08 + 1.45 * E.io(clamp((z + 7.5) / 6, 0, 1)); /* melayang naik saat mendekat supaya tulisannya tidak tertutup kepala Oyen */ if (t.tukar && z > -34) { const g = things.filter(q => q.id === t.id && q.type === 'syl'); g.forEach(q => { q.tukar = false; }); if (g.length > 1) { const aman = shuffle(g.flatMap((p, i) => g.slice(i + 1).map(q => [p, q]))).find(([p, q]) => !KataLarang.cek([...g].sort((a, b) => (a === p ? q.l : a === q ? p.l : a.l) - (b === p ? q.l : b === q ? p.l : b.l)).map(o => o.t).join(''))); if (aman) { const [p, q] = aman, a = p.o.position.x, c = q.o.position.x; A.whoosh(); [p.l, q.l] = [q.l, p.l]; tween(.55, e => { p.o.position.x = lerp(a, c, e); q.o.position.x = lerp(c, a, e); }, E.io); } } }
           if (z > -.6 && z < 1 && dx < 1.05) { terbang = 0; ambil(t); } else if (z > 1.2) { t.type = 'gone'; if (!things.some(q => q.id === t.id && q.type === 'syl') && state === 'run') { next = 12; soal--; A.say(snd(si)); } }
         }
         else if (t.type === 'peti' && Math.abs(z) < .7 && dx < 1 && y < 1.2) { A.s('hancur'); guncang(.16); FX.burst(V(o.position.x, .8, 0), 20, [0xd9a05f, 0x9a6238, 0xffd23f], 6, .24); o.removeFromParent(); things.splice(i, 1); for (let q = 0; q < 2; q++) { addStar(1); dapat++; wait(q * .08).then(() => A.coin(combo++)); } K.squash(1.2); continue; }
@@ -90,7 +90,7 @@ SC.baca = n => {
         if (z > 9) { o.removeFromParent(); things.splice(i, 1); }
       }
       byg.mulai(); byg.taruh(K.g.position.x, 0, 1.9, y); if (tm) byg.taruh(tm.g.position.x, tm.g.position.z, 1.1); for (const t of things) if (BYG[t.type] && t.o.position.z > -44) byg.taruh(t.o.position.x, t.o.position.z, BYG[t.type], Math.max(0, t.o.position.y - 1)); byg.selesai();
-      spin.forEach(s => { s.rotation.y += dt * 1.6; }); cy = damp(cy, y, 9, dt); cam.position.set(K.g.position.x * .45, 4.6 + cy * .5, 7.8 + cy * .25); cam.lookAt(K.g.position.x * .3, 1.35 + cy * .42, -6);
+      spin.forEach(s => { s.rotation.y += dt * 1.6; }); cy = damp(cy, y, 9, dt); { const i = tenang() ? .5 : 1, kx = K.g.position.x * i; cam.position.set(kx * .45, 7.1 + cy * .45, 8.1 + cy * .25); cam.lookAt(kx * .3, .55 + cy * .42, -5); }
     }
   };
 };
