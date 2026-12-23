@@ -7,10 +7,11 @@ KEPALA = json.load(open(os.path.join(AKAR, 'vercel.json')))['headers'][0]['heade
 PORT = int(os.environ.get('PORT', 8123))
 
 class Server(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *a, **k): super().__init__(*a, directory=os.path.join(AKAR, 'public'), **k)
+    def __init__(self, *a, **k): super().__init__(*a, directory=os.path.join(AKAR, os.environ.get('SITUS', 'public')), **k)
     def log_message(self, *a): pass
     def end_headers(self):
         for h in KEPALA: self.send_header(h['key'], h['value'])
+        self.send_header('Cache-Control', 'public, max-age=0, must-revalidate')  # sama seperti bawaan Vercel
         super().end_headers()
 
 def nyalakan():

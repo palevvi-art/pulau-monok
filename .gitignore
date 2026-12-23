@@ -4,3 +4,4 @@ public/sw.js
 tests/hasil/
 __pycache__/
 .DS_Store
+dist/

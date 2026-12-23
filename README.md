@@ -13,7 +13,7 @@ Game 3D di browser untuk anak TK sampai SD: latihan membaca, menulis, dan mengaj
 ## Menjalankan
 
 ```bash
-npm run build   # membuat public/sw.js
+npm run build   # menyusun folder dist/ yang ditayangkan
 npm run dev     # buka http://localhost:5173
 ```
 

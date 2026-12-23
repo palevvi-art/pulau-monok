@@ -20,7 +20,7 @@ const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], stat: {},
 // simpanan rusak? pakai cadangan terakhir yang masih terbaca
 function muatS() {
   const k = kunciS(), baca = q => { try { const d = JSON.parse(localStorage.getItem(q) || 'null'); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } }, d = baca(k) || baca(k + '-cad');
-  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; delete S.mutu; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
+  for (const q in S) delete S[q]; Object.assign(S, AWAL(), d || {}); if (d && d.kubi && !d.monok) S.monok = d.kubi; delete S.kubi; delete S.mutu; delete S.kual; if (!Array.isArray(S.monok)) S.monok = []; if (!Array.isArray(S.gambar)) S.gambar = []; if (!Number.isFinite(S.maju) || S.maju < 1) S.maju = 1; if (!Number.isFinite(S.bintang)) S.bintang = 0; if (!S.main || typeof S.main !== 'object') S.main = { h: '', dtk: 0 };
   if (d) try { localStorage.setItem(k + '-cad', JSON.stringify(S)); } catch (e) { }
 }
 muatS();
@@ -34,7 +34,7 @@ function bersihkan() { // buang gambar kecil milik pemain lain
 }
 // mulai dari awal: simpanan lama disimpan dulu supaya masih bisa dikembalikan
 function resetPemain(simpanGambar) {
-  const g = S.gambar, set = { musik: S.musik, suara: S.suara, batas: S.batas, mic: S.mic, kual: S.kual }; tulis(); try { localStorage.setItem('monok-sebelum', JSON.stringify({ id: PROFIL.aktif, t: Date.now(), d: S })); } catch (e) { }
+  const g = S.gambar, set = { musik: S.musik, suara: S.suara, batas: S.batas, mic: S.mic }; tulis(); try { localStorage.setItem('monok-sebelum', JSON.stringify({ id: PROFIL.aktif, t: Date.now(), d: S })); } catch (e) { }
   for (const k in S) delete S[k]; Object.assign(S, AWAL(), set); if (simpanGambar) S.gambar = g; const p = AKU(); if (p) delete p.foto; simpanProfil(); kotor = kotor || 1; tulis(); bersihkan();
 }
 const sebelumReset = () => { try { const q = JSON.parse(localStorage.getItem('monok-sebelum') || 'null'); return q && q.id === PROFIL.aktif && q.d ? q : null; } catch (e) { return null; } };
@@ -44,7 +44,7 @@ const hapusSemua = () => { clearTimeout(kotor); kotor = 0; try { for (const k of
 const save = () => { if (kotor) return; const main = document.body.classList.contains('main') && G && !paused; kotor = setTimeout(() => main && window.requestIdleCallback ? requestIdleCallback(tulis, { timeout: 1500 }) : tulis(), main ? 3000 : 500); };
 addEventListener('pagehide', tulis); document.addEventListener('visibilitychange', () => { if (document.hidden) tulis(); });
 // kode pindah HP: seluruh simpanan sebagai teks, diperiksa sebelum dipakai
-const simpanKode = () => 'MONOK1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...S, kual: undefined, mic: null, _p: AKU() ? { ...AKU(), foto: undefined } : undefined }))));
+const simpanKode = () => 'MONOK1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...S, mic: null, _p: AKU() ? { ...AKU(), foto: undefined } : undefined }))));
 function bacaKode(t) { try { const d = JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^(KIKO1|MONOK1)\./, '').replace(/\s/g, '')))), (k, v) => typeof v === 'string' ? v.replace(/[<>"'&`]/g, '') : v); if (d && d._p && !(typeof d._p.nama === 'string' && TEMA.some(t => t.id === d._p.tema) && Number.isFinite(d._p.umur))) delete d._p; if (d && d.kubi && !d.monok) { d.monok = d.kubi; delete d.kubi; } return d && typeof d === 'object' && Number.isFinite(d.maju) && Number.isFinite(d.bintang) && Array.isArray(d.monok) && d.monok.every(k => Number.isInteger(k) || typeof k === 'string') ? { ...AWAL(), ...d } : null; } catch (e) { return null; } }
 // catat jawaban pertama tiap soal, untuk Catatan Orang Tua
 // kotak = jadwal ulang (Leitner): benar naik kotak dan jaraknya makin lama, salah kembali ke kotak 0
@@ -59,17 +59,25 @@ function addStar(n) { S.bintang += n; save(); const e = $('#stars b'); e.textCon
 /* ---------- render ---------- */
 const LOW = new URLSearchParams(location.search).has('low');
 const canvas = $('#c');
+// bayangan bawaan mengambil 17 contoh per titik; 4 contoh yang dihaluskan hampir sama rupanya dan jauh lebih ringan, jadi HP sanggup menggambar setajam layarnya
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(/(#if defined\( SHADOWMAP_TYPE_PCF \))[\s\S]*?(#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \))/, `$1
+  vec2 ts = vec2( 1.0 ) / shadowMapSize, uv = shadowCoord.xy * shadowMapSize - 0.5, f = fract( uv ); uv = ( floor( uv ) + 0.5 ) * ts;
+  shadow = mix( mix( texture2DCompare( shadowMap, uv, shadowCoord.z ), texture2DCompare( shadowMap, uv + vec2( ts.x, 0.0 ), shadowCoord.z ), f.x ), mix( texture2DCompare( shadowMap, uv + vec2( 0.0, ts.y ), shadowCoord.z ), texture2DCompare( shadowMap, uv + ts, shadowCoord.z ), f.x ), f.y );
+$2`);
 const R = new THREE.WebGLRenderer({ canvas, antialias: !LOW, alpha: true, powerPreference: 'high-performance' });
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
-/* tingkat kualitas: [resolusi paling tinggi, bayangan tiap berapa frame]. Turun hanya kalau terbukti menolong; hasilnya diingat dan dicoba naik lagi besoknya. */
-const MUTU = [[2, 1], [1.6, 2], [1.3, 3], [1.1, 4]], SENTUH = matchMedia('(pointer: coarse)').matches, MUTU0 = SENTUH ? 1 : 0; let DPR = 1;
-let mutu = LOW ? 3 : clamp(Array.isArray(S.kual) ? S.kual[0] - (S.kual[1] === hariIni() ? 0 : 1) : MUTU0, 0, MUTU.length - 1);
-const pasangMutu = () => { DPR = LOW ? 1 : Math.min(devicePixelRatio || 1, MUTU[mutu][0]); }; pasangMutu();
+/* tingkat kualitas: [resolusi paling tinggi, bayangan tiap berapa frame]. Selalu mulai dari ketajaman penuh layar. Turun hanya kalau terbukti menolong,
+   dan di HP tidak pernah di bawah 2x supaya tetap tajam. Diingat per HP (bukan per pemain), lalu dicoba naik lagi besoknya. */
+const SENTUH = matchMedia('(pointer: coarse)').matches, MUTU = SENTUH ? [[3, 1], [2.5, 2], [2, 3]] : [[2, 1], [1.5, 2], [1, 3]]; let DPR = 1;
+const ingatHD = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem('monok-hd') || 'null'); localStorage.setItem('monok-hd', JSON.stringify([v, hariIni()])); } catch (e) { } return null; };
+let mutu = LOW ? 2 : (q => Array.isArray(q) && Number.isInteger(q[0]) ? clamp(q[0] - (q[1] === hariIni() ? 0 : 1), 0, MUTU.length - 1) : 0)(ingatHD());
+const resolusi = m => { const asli = devicePixelRatio || 1, d = Math.min(SENTUH ? asli : Math.max(asli, 1.5), MUTU[m][0]); return Math.min(d, Math.sqrt(6e6 / (innerWidth * innerHeight))); }; // batas 6 juta titik untuk tablet besar
+const pasangMutu = () => { DPR = LOW ? 1 : resolusi(mutu); }; pasangMutu();
 let W = 1, H = 1, G = null; // G = game/adegan yang sedang jalan
 function size() {
   jeda = false;
   // adegan latihan hanya memakai bagian atas layar; bawahnya untuk soal
-  W = innerWidth; H = Math.round(innerHeight * (G && G.area ? G.area() : 1)); canvas.style.height = H + 'px'; R.setPixelRatio(DPR); R.setSize(W, H, false);
+  W = innerWidth; H = Math.round(innerHeight * (G && G.area ? G.area() : 1)); canvas.style.height = H + 'px'; pasangMutu(); R.setPixelRatio(DPR); R.setSize(W, H, false);
   if (G) fit(G.cam);
 }
 // kamera: jaga agar lebar minimum tetap kelihatan di HP tegak
@@ -180,7 +188,7 @@ function sky(top, mid, bot) {
     vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: 'uniform vec3 a,b,c;varying vec3 p;void main(){float y=normalize(p).y;vec3 k=y>0.?mix(b,a,pow(min(1.,y*1.7),.75)):mix(b,c,min(1.,-y*3.));gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}'
   });
-  const o = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), m); o.renderOrder = -9; o.frustumCulled = false; return o;
+  const o = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), m); o.renderOrder = 9; o.frustumCulled = false; return o;
 }
 function sun(sc, col, i, x, y, z, span, hs, hg, hi) {
   const l = new THREE.DirectionalLight(col, i); l.position.set(x, y, z); l.castShadow = true;
@@ -314,8 +322,8 @@ function pantau(raw) { // nilai tengah tiap 90 frame, jadi tersendat sesaat tida
   if (LOW || ukur.kunci) return; if (raw > .25 || busy) { ukur.d = []; ukur.lewat = 40; return; } if (ukur.lewat > 0) { ukur.lewat--; return; }
   const d = ukur.d || (ukur.d = []); d.push(raw); if (d.length < 90) return; const r = d.sort((a, b) => a - b)[45]; ukur.d = [];
   const pasang = m => { mutu = m; pasangMutu(); size(); ukur.lewat = 40; };
-  if (ukur.dulu) { const tolong = r < ukur.dulu * .9; if (tolong) { S.kual = [mutu, hariIni()]; save(); ukur.dulu = 0; } else { ukur.kunci = true; return pasang(ukur.asal); } } // tidak menolong (layar memang 30 fps atau mode hemat baterai): kembalikan yang tajam
-  if (r > 1 / 45 && mutu < MUTU.length - 1) { const asal = mutu; let m = mutu + 1; while (m < MUTU.length - 1 && Math.min(devicePixelRatio, MUTU[m][0]) === DPR) m++; ukur.dulu = r; ukur.asal = asal; pasang(m); }
+  if (ukur.dulu) { const tolong = r < ukur.dulu * .9; if (tolong) { ingatHD(mutu); ukur.dulu = 0; } else { ukur.kunci = true; return pasang(ukur.asal); } } // tidak menolong (layar memang 30 fps atau mode hemat baterai): kembalikan yang tajam
+  if (r > 1 / 45 && mutu < MUTU.length - 1) { const asal = mutu; let m = mutu + 1; while (m < MUTU.length && resolusi(m) >= DPR) m++; if (m >= MUTU.length) { ukur.kunci = true; return; } ukur.dulu = r; ukur.asal = asal; pasang(m); }
 }
 // gambar kecil dari model 3D, untuk kartu di layar
 const _th = {};
