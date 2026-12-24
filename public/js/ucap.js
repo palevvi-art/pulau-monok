@@ -20,7 +20,8 @@ const Mik = {
     siap && siap(); const d = new Float32Array(2048), t0 = performance.now();
     await new Promise(ya => { const iv = setInterval(() => { let v = 0; if (an) { an.getFloatTimeDomainData(d); for (const q of d) v += q * q; v = Math.sqrt(v / d.length); keras.push(v); lihat && lihat(Math.min(1, v * 9)); } if (performance.now() - t0 > (an ? maks : 2600) || (stop ? stop() : this.adaSuara(keras).selesai)) { clearInterval(iv); ya(); } }, 50); });
     if (r) await new Promise(ya => { r.onstop = ya; try { r.stop(); } catch (e) { ya(); } setTimeout(ya, 800); });
-    return tutup({ bunyi: an ? this.adaSuara(keras).bunyi : true, diam: !!an && Math.max(0, ...keras) === 0, blob: b.length ? new Blob(b, { type: r.mimeType }) : null });
+    const blob = b.length ? new Blob(b, { type: r.mimeType }) : null; if (!an && blob) try { /* pengukur langsungnya gagal: ukur dari rekamannya */ const x = (await A.ctx.decodeAudioData(await blob.arrayBuffer())), y = x.getChannelData(0), n = Math.floor(x.sampleRate / 20); for (let i = 0; i + n < y.length; i += n) { let v = 0; for (let j = 0; j < n; j++) v += y[i + j] ** 2; keras.push(Math.sqrt(v / n)); } } catch (e) { }
+    return tutup({ bunyi: this.adaSuara(keras).bunyi, diam: Math.max(0, ...keras) === 0, blob });
   },
   // putar rekaman anak, dikeraskan kalau pelan, lalu dibuang
   async putar(blob, maks = 6500) {

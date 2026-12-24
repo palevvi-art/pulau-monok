@@ -199,3 +199,4 @@ body.pindah>*:not(#c):not(#wipe):not(#nmD):not(#toast):not(#title):not(#putar){v
 /* pembuka 3D hidup: gambar diam hanya tampil sampai mesin 3D menyala */
 #title.hidup .langit,#title.hidup .panggung{opacity:0;transition:opacity .3s}#title.hidup .muat p{color:#fff;text-shadow:0 1px 0 #143a6e,0 0 6px #143a6e}
 #title.pergi{transform:none;opacity:0;transition:opacity .3s;pointer-events:none}#title.pergi *{animation:none!important}
+.opsi.kuis{grid-template-columns:repeat(3,minmax(0,1fr))}
