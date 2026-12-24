@@ -170,3 +170,17 @@ body:not(.main) #modal{z-index:8}
 .mk{display:block;width:40px;height:40px;object-fit:contain;pointer-events:none}.dock .mk{margin-top:-1px}.dock button{align-content:center}.pojok .mk{width:36px;height:34px}
 @media(max-height:700px){.pojok .mk{width:31px;height:29px}}@media(max-width:350px){.dock .mk{width:38px;height:38px}}
 @media(max-width:350px){.dunia b{font-size:12px;letter-spacing:-.03em}}.kaki a{text-shadow:0 1px 0 #143a6e,0 0 6px #143a6e,0 0 3px #143a6e}
+
+/* permainan tambahan */
+.aba{position:fixed;left:50%;top:34%;transform:translateX(-50%);margin:0;padding:12px 22px 16px;background:var(--coral);color:#fff;font:400 22px/1.15 Bungee;text-align:center;white-space:nowrap;clip-path:var(--k);animation:denyut2 .5s infinite alternate;pointer-events:none;z-index:4}@keyframes denyut2{to{transform:translateX(-50%) scale(1.08)}}
+.pesan{position:relative;background:#fff;clip-path:var(--k);padding:10px 72px 14px 20px;min-width:min(300px,82vw);text-align:center;pointer-events:auto}.pesan p{margin:0;font-size:16px;color:#40577a}.pesan b{display:block;font-size:42px;line-height:1.1;color:var(--ink)}.pesan.banyak b{font-size:27px;line-height:1.3}.pesan em{font-style:normal;font-size:20px;color:#40577a}.psn{white-space:nowrap;display:inline-block}.psn i{font-style:normal;display:inline-block;transition:transform .15s}.psn i:nth-child(even){color:#d2401f}.psn .eja{transform:scale(1.25)}.psn.isi{opacity:.35;text-decoration:line-through}.pesan .dengar{position:absolute;right:10px;top:50%;margin-top:-28px;width:54px;height:54px;padding:6px;display:grid;place-items:center}.pesan .dengar svg{width:32px}
+.besarS button{min-width:88px;min-height:78px;font-size:36px}.soal.hitung .baris{width:100%}.soal.hitung .baris .besar{flex:1}
+.kejar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:#fff;clip-path:var(--k);padding:10px 16px 13px;width:min(440px,92vw);font-size:15px;color:var(--ink)}.kejar div{position:relative;height:16px;background:#dbe5ef}.kejar i{position:absolute;top:-5px;width:12%;height:26px;background:var(--coral);clip-path:var(--k)}
+.balap{height:10px;margin:6px 14px 0;background:#ffffff80}.balap i{display:block;height:100%;background:var(--sun);transition:width .5s}.slots.satu b{min-width:56px}
+.opsi.tebak{grid-template-columns:1fr;gap:9px;max-width:340px}.tebak button{min-height:58px;font-size:28px}
+.baruL{grid-template-columns:repeat(2,minmax(0,1fr))}.baruL button{display:flex;align-items:center;gap:10px;padding:10px 12px 14px;min-height:62px;text-align:left}.baruL b{font:400 20px/1 Bungee;color:#c8401c}.baruL span{font-size:17px;line-height:1.15}
+@media(max-height:700px){.besarS button{min-height:62px;font-size:30px}.tebak button{min-height:46px;font-size:23px}.pesan b{font-size:34px}.pesan.banyak b{font-size:23px}.aba{font-size:19px}}
+.lam i{box-shadow:0 0 0 2px #1c2b4566}
+.pintu3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(420px,96vw);margin-top:8px;pointer-events:auto}.pintu3 button{min-height:52px;padding:2px 2px 6px;background:#fff;color:var(--ink);font-size:20px;line-height:1;clip-path:var(--k);box-shadow:inset 0 7px 0 var(--c)}.pintu3.arab button{font:700 32px/1.4 "Scheherazade New"}
+.pesan em{margin:0 .3em}
+@media(max-height:560px){body:is([data-s=pancing],[data-s=warung],[data-s=menara],[data-s=ketapel],[data-s=kembang],[data-s=jungkat],[data-s=kejar],[data-s=perahu]) #card{top:calc(66px + var(--at))}}

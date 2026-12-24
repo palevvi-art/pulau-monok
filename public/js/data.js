@@ -56,13 +56,25 @@ const TULIS_ARAB = [['alif', 'ba', 'ta', 'tsa'], ['alif', 'ba', 'ta', 'tsa'], ['
 
 /* ---------- level ---------- */
 const POLA = ['baca', 'ngaji', 'nulis', 'ucapB', 'hitung', 'ucapN', 'nulisA', 'bos'], PER = 8, TAMAT = 48;
+// permainan tiap level per dunia. Materinya (POLA) selalu sama, permainannya berganti: tidak ada yang muncul di dua dunia berurutan
+const SUSUNAN = [
+  ['baca', 'ngaji', 'nulis', 'ucap', 'hitung', 'ucap', 'nulis', 'tanding'],
+  ['pancing', 'ketapel', 'kembang', 'menara', 'jungkat', 'pancing', 'kembang', 'kejar'],
+  ['baca', 'ngaji', 'nulis', 'warung', 'hitung', 'kartu', 'nulis', 'bayangan'],
+  ['pancing', 'ketapel', 'kembang', 'menara', 'jungkat', 'ucap', 'kembang', 'perahu'],
+  ['baca', 'ngaji', 'nulis', 'warung', 'hitung', 'kartu', 'nulis', 'kejar'],
+  ['pancing', 'ketapel', 'kembang', 'menara', 'jungkat', 'ucap', 'kembang', 'tanding']
+], susunanDunia = w => SUSUNAN[w < 6 ? w : 4 + w % 2];
+// nama, keterangan, dan suara permainan yang bukan bawaan jenis levelnya
+const MAINAN = { pancing: ['Mancing Kata', 'Tangkap ikan yang benar', 'pancing'], pancingN: ['Mancing Hijaiyah', 'Tangkap ikan huruf yang kamu dengar', 'pancing'], warung: ['Warung Oyen', 'Baca pesanan, lalu ambil barangnya', 'warung'], menara: ['Menara Balok', 'Susun suku kata jadi menara', 'menara'], ketapel: ['Ketapel Balon', 'Dengar hurufnya, tembak balonnya', 'ketapel'], kembang: ['Kembang Api', 'Tulis hurufnya jadi kembang api', 'kembang'], jungkat: ['Jungkat-jungkit', 'Samakan jumlah buah kiri dan kanan', 'jungkat'], kartu: ['Kartu Kembar', 'Cari pasangan huruf yang sama', 'kartu'], kejar: ['Kejar Penjaga', 'Jawab yang benar supaya larinya cepat', 'kejar'], bayangan: ['Tebak Bayangan', 'Baca kata yang cocok dengan bayangannya', 'bayangan'], perahu: ['Balapan Perahu', 'Setir ke gerbang yang benar', 'perahu'] };
+const infoLevel = L => MAINAN[L.adegan === 'pancing' && L.tipe === 'ucapN' ? 'pancingN' : L.adegan] || INFO[L.tipe];
 const INFO = { baca: ['Jalan Suku Kata', 'Lari dan kumpulkan suku kata'], ngaji: ['Lentera Masjid', 'Dengar lalu pilih hurufnya'], nulis: ['Kereta Huruf', 'Tarik kereta, tulis hurufnya'], nulisA: ['Rel Hijaiyah', 'Tulis hijaiyah dari kanan'], ucapB: ['Ajak Mono: baca', 'Baca dan ucapkan katanya'], ucapN: ['Ajak Mono: ngaji', 'Ucapkan huruf hijaiyah'], bos: ['Tanding Penjaga', 'Tanding persahabatan lawan Mono besar'], tanding: ['Tanding bebas', 'Adu jurus lewat soal'], hitung: ['Kebun Hitung', 'Hitung buahnya, kasih makan Mono'], hafal: ['Hafalan', 'Dengar, tirukan, lalu susun'], tamu: ['Tamu hari ini', 'Bantu tamu kita, yuk'], ulang: ['Latihan hari ini', 'Mengulang yang masih susah'] };
 function level(n) {
   const w = Math.floor((n - 1) / PER), p = (n - 1) % PER, tipe = w === 0 && p === 6 && !(AKU() && AKU().umur > 5) ? 'nulis' : POLA[p];
   const um = AKU() ? AKU().umur : 5, gs = um >= 8 ? 7 : um === 7 ? 4 : um === 6 ? 1 : 0, cw = w + gs; // umur menentukan materi mulai dari mana
   const r = w + p / PER + (um >= 8 ? 2.5 : um === 7 ? 1.5 : um === 6 ? .5 : 0); // kesulitan menerus: 0 di level 1, 5 di level 41, lalu terus naik
   const kb = { 1: 0, 3: 1, 5: 2, 7: 3 }[p], monok = kb !== undefined ? monokDunia(w, kb) : -1;
-  return { n, w, cw, p, tipe, r, monok, bio: bioKe(w), adegan: { baca: 'baca', ngaji: 'ngaji', nulis: 'nulis', nulisA: 'nulis', bos: 'tanding', hitung: 'hitung' }[tipe] || 'ucap',
+  return { n, w, cw, p, tipe, r, monok, bio: bioKe(w), adegan: susunanDunia(w)[p],
     laju: Math.min(16, 8 + r * 1.25), pilihan: tipe === 'ngaji' ? Math.min(6, 3 + Math.floor(r * .75)) : r < .4 ? 2 : 3,
     contoh: cw < 2 || (cw < 10 && cw > 2 && p === 0), // kata baru dikenalkan dulu dengan tulisannya
     jumlahKata: Math.min(cw >= 9 ? 3 : cw >= 7 ? 4 : 5, 2 + Math.floor((r + .6) / 1.2)), toleransi: Math.max(.72, 1.55 - r * .17), soal: tipe === 'bos' ? Math.min(12, 8 + w) : Math.min(10, 6 + w) };

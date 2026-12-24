@@ -3,6 +3,9 @@ const JALUR = [[-2.6, 7.2], [.6, 6], [3, 3.9], [.9, 1.8], [-2.4, .6], [-2.6, -2.
 function langitDunia(sc, b, near = 38, far = 95) { sc.fog = new THREE.Fog(b.kabut, near, far); sc.add(sky(...b.langit)); hiasTema(sc); return b.gelap ? sun(sc, 0xe6e6ff, 2.5, 6, 14, 10, 14, 0xd6ccff, 0x8a7cd0, 2.3) : sun(sc, 0xfff0d2, 2.4, 7, 14, 9, 14, 0xf2faff, 0xb8c79a, 1.75); }
 let sapa = true; // sapa nama anak sekali tiap mulai main
 const hiasan = (b, i) => DUNIA[b.deco[i % b.deco.length]]();
+const kembangV = () => vm('kembangikon', .1, v => { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; for (let r = 3; r < 9; r += 2) v.box(Math.round(Math.cos(a) * r), 7 + Math.round(Math.sin(a) * r), 0, 2, 2, 2, [0xffd23f, 0xff6f91, 0x5ce1ff][(r - 3) / 2 % 3] + NYALA); } v.box(0, 7, 0, 2, 2, 2, 0xffffff + NYALA); });
+// level lama yang sekarang punya permainan baru, belum dicoba
+const permainanBaru = L => !!MAINAN[L.adegan] && !(S.coba || {})[L.adegan];
 SC.peta = arg => {
   const W0 = Math.floor((S.maju - 1) / PER), w = arg === undefined ? W0 : clamp(arg, 0, W0 + 1), b = BIO[bioKe(w)], sc = new THREE.Scene(), cam = mkCam(29, 40); langitDunia(sc, b);
   // tanah balok, tinggi rumput 0
@@ -25,7 +28,8 @@ SC.peta = arg => {
   const nd_ = P.map((p, i) => {
     const L = level(w * PER + i + 1), n = L.n, buka = n <= S.maju, st = bintangLv(n), kini = n === S.maju, bos = L.tipe === 'bos', c = !buka ? 0xdfe5ec : kini ? 0xffcf33 : st === 3 ? 0x2ec4b6 : 0x5aa9ff, c2 = new THREE.Color(c).multiplyScalar(.72).getHex(), z = bos ? 9 : 7;
     const g = grp(vm('pad' + c + bos, .13, v => { v.rb(-z, 0, -z, z * 2, 2, z * 2, c2); v.rb(-z, 1, -z, z * 2, 2, z * 2, c); })); g.position.copy(p); const t = textMesh(String(n), bos ? 1.15 : .95, JUDUL, buka ? (kini ? '#5b3d00' : '#ffffff') : '#5f6d84', n > 99 ? 2 : 1); t.rotation.x = -Math.PI / 2; t.position.y = .41; g.add(t);
-    const ic = { baca: () => benda('buku'), nulis: pensilV, nulisA: pensilV, ngaji: () => lentera(0xff7a45, 0), ucapB: balonKata, ucapN: balonKata, hitung: () => buahV(0), bos: mahkotaV }[L.tipe](); const ig = grp(ic); ic.scale.setScalar(L.tipe === 'ngaji' ? .5 : L.tipe === 'baca' ? .55 : bos ? 1.1 : .6); if (L.tipe === 'ngaji') ic.position.y = .5; ig.position.set(0, bos ? 1.7 : 1.35, -.2); if (buka) g.add(ig);
+    const IK = { pancing: () => ikanV(n % 5), warung: () => benda('roti'), menara: () => bataV(0x5a8dff), ketapel: () => balonV(0xf0475a), kembang: kembangV, jungkat: kantongV, kartu: () => vm('kartukecil', .09, v => v.rb(-6, 0, -1, 12, 15, 2, 0x3a80db).rb(-2, -1, 1, 12, 15, 2, 0xffffff).box(2, 4, 3, 4, 4, 1, 0xffd23f)), kejar: mahkotaV, bayangan: mahkotaV, perahu: mahkotaV }, SK = { pancing: .62, warung: .7, menara: .52, ketapel: .42, kembang: .75, jungkat: .85, kartu: .75, kejar: 1.1, bayangan: 1.1, perahu: 1.1 };
+    const ic = IK[L.adegan] ? IK[L.adegan]() : { baca: () => benda('buku'), nulis: pensilV, nulisA: pensilV, ngaji: () => lentera(0xff7a45, 0), ucapB: balonKata, ucapN: balonKata, hitung: () => buahV(0), bos: mahkotaV }[L.tipe](); const ig = grp(ic); ic.scale.setScalar(SK[L.adegan] || (L.tipe === 'ngaji' ? .5 : L.tipe === 'baca' ? .55 : bos ? 1.1 : .6)); if (L.adegan === 'ketapel') ic.position.y = .5; if (L.adegan === 'ngaji') ic.position.y = .5; ig.position.set(0, bos ? 1.7 : 1.35, -.2); if (buka) g.add(ig); const br = buka && !kini && st && permainanBaru(L) ? textMesh('Baru', .62, JUDUL, '#ffffff', 2, '#f0475a') : null; if (br) { br.position.set(.75, 2.1, .4); br.renderOrder = 5; g.add(br); }
     if (st) for (let q = 0; q < 3; q++) { const b_ = q < st ? bintang() : vm('bintang0', .09, v => bintangV(v, -4, -1, 0xc4ccd8)); at(b_, (q - 1) * .52, .3, bos ? 1.35 : 1.08, .52); b_.rotation.x = -.6; g.add(b_); }
     const h = new THREE.Mesh(geo('hit', () => new THREE.SphereGeometry(1.25, 8, 6)), new THREE.MeshBasicMaterial({ visible: false })); h.position.y = .7; h.userData.n = n; g.add(h); sc.add(g); return { g, ig, h, n, L, buka, kini };
   });
@@ -40,7 +44,7 @@ SC.peta = arg => {
   };
   return {
     scene: sc, cam, k: K, w, ke, nodes: nd_,
-    start() { A.music('peta'); UI.peta(w, W0); if (waktuHabis() && document.body.classList.contains('main')) { UI.istirahat(); return; } tween(1.3, t => { camT = t; }, E.io); if (S.tumbuh && A.ctx) { wait(.8).then(() => S.tumbuh && go('tumbuh', S.tumbuh)); return; } if (A.ctx) A.say(tamu ? 'u_tamu' : 'u_peta'); if (sapa && AKU() && document.body.classList.contains('main')) { UI.toast('Halo, ' + AKU().nama + '! Ayo main!'); sapa = false; } },
+    start() { A.music('peta'); UI.peta(w, W0); if (waktuHabis() && document.body.classList.contains('main')) { UI.istirahat(); return; } tween(1.3, t => { camT = t; }, E.io); if (S.tumbuh && A.ctx) { wait(.8).then(() => S.tumbuh && go('tumbuh', S.tumbuh)); return; } if (A.ctx) A.say(tamu ? 'u_tamu' : 'u_peta'); if (sapa && AKU() && document.body.classList.contains('main')) { UI.toast('Halo, ' + AKU().nama + '! Ayo main!'); sapa = false; UI.kabarBaru(); } },
     down(x) { sx = x; idle = diam = 0; UI.jari(false); },
     up(x, y, dx, dy) {
       if (jalan) return; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) return UI.geserDunia(w - Math.sign(dx)); const r = cast(x, y); if (r.intersectObject(K.g, true)[0]) { A.hop(); K.squash(.6); }

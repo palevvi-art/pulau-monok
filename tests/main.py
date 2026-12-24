@@ -39,7 +39,7 @@ async def ke(pg, g, a=None):
 SIAP = '''S.mic='ya';Mik.dengar=async(s)=>{s&&s();return{bunyi:true,blob:null}};Mik.putar=async()=>{};A.say=async()=>{};PROFIL={aktif:0,list:[{id:0,nama:'Tes',umur:%d,jk:'l',tema:'laut'}]};simpanProfil();pakaiTema()'''
 LARI = '''()=>{for(let i=0;i<8;i++){game.step(1/30);const d=game.g.dbg&&game.g.dbg();if(!d)return;const o=d.things.find(q=>q.type=="syl"&&q.ok&&q.o.position.z<0);if(o&&o.o.position.z>-20)game.g.setLane(o.l)}}'''
 NGAJI = '''()=>{const d=game.g.dbg();if(d.siap){const a=d.aktif.find(a=>a.userData.q.s==d.jwb.s);if(a&&a.userData.on)d.lempar(a)}else if(d.berucap){(document.querySelector("#bY")||document.querySelector("#mic:not(.dengarkan)")||document.querySelector("#bS"))?.click()}}'''
-TULIS = '''()=>{const d=game.g.dbg();if(!d.ready)return;const s=d.st[d.cur],f=p=>{const v=p.clone();v.y=game.g.Y0;v.project(game.g.cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};game.g.cam.updateMatrixWorld();const o=s.pts.filter((_,i)=>i%2==0||i==s.pts.length-1).map(f),ev=(t,p)=>document.querySelector("#c").dispatchEvent(new PointerEvent(t,{clientX:p[0],clientY:p[1],pointerId:1,isPrimary:true,bubbles:true}));ev("pointerdown",o[0]);o.slice(1).forEach(p=>ev("pointermove",p));ev("pointerup",o[o.length-1])}'''
+TULIS = '''()=>{const d=game.g.dbg();if(!d.ready)return;const s=d.st[d.cur],f=p=>{const v=p.clone();if(!d.Z0)v.y=game.g.Y0;v.project(game.g.cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};game.g.cam.updateMatrixWorld();const o=s.pts.filter((_,i)=>i%2==0||i==s.pts.length-1).map(f),ev=(t,p)=>document.querySelector("#c").dispatchEvent(new PointerEvent(t,{clientX:p[0],clientY:p[1],pointerId:1,isPrimary:true,bubbles:true}));ev("pointerdown",o[0]);o.slice(1).forEach(p=>ev("pointermove",p));ev("pointerup",o[o.length-1])}'''
 JURUS = '''()=>{const j=[...document.querySelectorAll(".jurus button")].filter(b=>!b.disabled);if(j.length)return j[Math.floor(Math.random()*j.length)].click();const t=document.querySelector(".tk");if(t&&!t.disabled)UI.jalanTangkis(Math.random()<.6)}'''
 JAWAB = '''()=>{const Q=s=>[...document.querySelectorAll(s)],u=document.querySelector("#umpan .besar");if(u)return u.click();const d=game.g.dbg&&game.g.dbg(),it=d&&d.item;if(!it||!document.querySelector("#isi"))return;
  if(it.j=="gambar"||it.j=="dengar")Q(".opsi button")[it.op.findIndex(o=>o.w==it.k.w)]?.click();
@@ -52,27 +52,42 @@ JAWAB = '''()=>{const Q=s=>[...document.querySelectorAll(s)],u=document.querySel
 
 HITUNG = '''()=>{const d=game.g.dbg();if(!d.q||!d.siap||d.sibuk)return;if(d.q.j=="suap"){if(d.makan>=d.q.n)return document.querySelector("#cukup")?.click();const o=d.buah.find(o=>o.ada),[x,y]=d.pos2(o.g.position);return game.g.down(x,y)}document.querySelector('[data-v="'+d.q.n+'"]')?.click()}'''
 
+# permainan tambahan: tiap penggerak dipanggil berulang sampai kartu akhir muncul
+MIK = '''()=>{const b=document.querySelector("#bY")||document.querySelector("#mic:not(.dengarkan)")||document.querySelector("#bS");if(b&&document.querySelector("#bk"))b.click()}'''
+LAIN = {
+ 'pancing': '''()=>{const d=game.g.dbg();if(d.state=="tarik")return game.g.down(10,300);if(d.state=="renang"){const o=d.ikan.find(o=>o.ok&&o.on);o&&d.lempar(o)}}''',
+ 'warung': '''()=>{const d=game.g.dbg();if(!d.siap)return;const o=d.brg.find(o=>o.on&&d.q.includes(o.k)&&!d.sudah.includes(o.k));o&&d.kasih(o)}''',
+ 'menara': '''()=>{const d=game.g.dbg();if(d.state=="pilih")[...document.querySelectorAll("#lat .suku button")].find(b=>b.textContent==d.ok)?.click();else if(d.state=="ayun")for(let i=0;i<200;i++){const e=game.g.dbg();if(e.state!="ayun")break;if(Math.abs(e.bk.g.position.x-e.xT)<.4)e.jatuh();game.step(1/60)}}''',
+ 'ketapel': '''()=>{const d=game.g.dbg();if(!d.siap||d.terbang)return;const o=d.bl.find(o=>o.on&&o.q.s==d.jwb.s);o&&d.tembak(o)}''',
+ 'jungkat': '''()=>{const d=game.g.dbg();if(d.state=="main"){if(d.kanan<d.q.n)document.querySelector("#jT").click();else if(d.kanan>d.q.n)document.querySelector("#jA").click()}else if(d.state=="tanya")document.querySelector('[data-v="'+d.q.jwb+'"]:not(.ya)')?.click()}''',
+ 'kartu': '''()=>{const d=game.g.dbg();if(!d.siap)return;if(d.buka.length){const o=d.kt.find(o=>o.on&&!o.buka&&o.d.q.s==d.buka[0].d.q.s);if(o)d.ketuk(o);return}const o=d.kt.find(o=>o.on&&!o.buka);o&&d.ketuk(o)}''',
+ 'perahu': '''()=>{const d=game.g.dbg(),o=d.gr.find(o=>o.ok&&!o.lewat);o&&d.setir(o.x)}''',
+ 'bayangan': '''()=>{const d=game.g.dbg(),it=d.item;if(document.querySelector("#umpan .besar"))return;if(it&&it.j=="bayang")document.querySelectorAll(".tebak button")[it.op.findIndex(o=>o.ok)]?.click()}''',
+ 'kejar': '''()=>{const d=game.g.dbg();d.ngebut>0&&d.percik()}''' }
+
 async def mainkan(dari, sampai, umur):
     gagal = 0
     async with async_playwright() as p:
         b, pg = await buka(p); await pg.evaluate(SIAP % umur); await pg.evaluate('document.querySelector("#play").click()'); await pg.wait_for_timeout(900)
         for n in range(dari, sampai + 1):
             await pg.evaluate('n=>{S.maju=Math.max(S.maju,n)}', n); L = await pg.evaluate('n=>game.level(n)', n); await ke(pg, L['adegan'], n)
-            for it in range(2500):
+            for it in range(2500 if n % 8 in (1, 3, 7) or n % 8 == 0 else 900):
                 if await pg.evaluate('!document.querySelector("#modal").hidden'): break
                 g = L['adegan']
                 if g == 'baca':
                     await pg.evaluate(LARI)
                     if it % 40 == 0: await pg.wait_for_timeout(5)
                 elif g == 'ngaji': await maju(pg, .3); await pg.evaluate(NGAJI)
-                elif g == 'nulis': await maju(pg, .3); await pg.evaluate(TULIS)
+                elif g in ('nulis', 'kembang'): await maju(pg, .3); await pg.evaluate(TULIS)
                 elif g == 'hitung': await maju(pg, .3); await pg.evaluate(HITUNG)
+                elif g in ('pancing', 'warung', 'menara', 'ketapel', 'jungkat', 'kartu', 'perahu'): await maju(pg, .3); await pg.evaluate(LAIN[g]); await pg.evaluate(MIK)
                 else:
                     await maju(pg, .2); await maju(pg, .2)
+                    if g in LAIN: await pg.evaluate(LAIN[g])
                     if g == 'tanding': await pg.evaluate(JURUS)
                     await pg.evaluate(JAWAB); await pg.wait_for_timeout(25)
             ok = await pg.evaluate('n=>!!document.querySelector(".akhir")&&S.nilai[n]>0', n); gagal += not ok
-            print('OK   ' if ok else 'GAGAL', n, L['tipe'], flush=True)
+            print('OK   ' if ok else 'GAGAL', n, L['tipe'], L['adegan'], await pg.evaluate('n=>S.nilai[n]', n), '' if ok else await pg.evaluate('(()=>{const d=game.g.dbg&&game.g.dbg();return d&&JSON.stringify({s:d.state,i:d.i,wi:d.wi,siap:d.siap})})()'), flush=True)
         await b.close()
     return gagal
 

@@ -1,6 +1,12 @@
 // Kereta Huruf & Rel Hijaiyah: tarik kereta mengikuti bentuk huruf, relnya terpasang di belakangnya.
 // Makin tinggi levelnya: jalur makin sempit, titik penuntun makin jarang, katanya makin panjang.
 const namaTulis = () => { const p = AKU(); if (!p) return ''; const t = p.nama.normalize('NFD').replace(/[^A-Za-z ]/g, '').trim().split(' ')[0].slice(0, 8); return t.length > 1 ? t[0].toUpperCase() + t.slice(1).toLowerCase() : ''; }; // nama depan, diawali huruf besar
+// kata atau huruf yang ditulis di satu level, dipakai Kereta Huruf dan Kembang Api
+function bahanTulis(L, arab) {
+  const mudah = kataT(1).filter(k => 'bola buku topi susu dadu palu sapi baju kayu'.includes(k.w)), kol = L.r < 1 ? mudah : L.cw < 3 ? kataT(1) : L.cw === 3 ? kataT(2) : L.cw === 4 ? kataT(3) : kataDunia(L.cw).filter(k => k.w.length < 7), NM = namaTulis(), pakaiNama = !arab && NM && L.p === 2 && L.w % 2 === 0;
+  const words = arab ? [TULIS_ARAB[L.cw % 5]] : pilihBelajar(kol, k => 'baca ' + k.w, L.w === 0 && L.p === 2 ? 1 : 2).map(k => [...k.w]), kunci = arab ? [] : words.map(w => w.join('')); if (pakaiNama) { if (L.w === 0 && NM.length > 3) { words.length = kunci.length = 0; } words.unshift([...NM]); kunci.unshift('@'); }
+  return { words, kunci };
+}
 SC.nulis = n => {
   const L = level(n), arab = L.tipe === 'nulisA', b = BIO[L.bio], sc = new THREE.Scene(), cam = mkCam(33, 40); langitDunia(sc, b, 34, 80);
   // lapangan balok
@@ -10,8 +16,7 @@ SC.nulis = n => {
   const Y0 = -.42, tr = kereta(); tr.g.scale.setScalar(.95); sc.add(tr.g); tr.g.visible = false; const K = Oyen(); at(K.g, S.teman !== null ? -.8 : 0, -.6, 7.5, 1.15); K.g.rotation.x = -.5; sc.add(K.g); const tm = S.teman !== null ? Monok(S.teman, .75) : null; if (tm) { at(tm.g, 1.1, -.6, 7.6); tm.g.rotation.x = -.5; sc.add(tm.g); }
   const relM = M(0x6b7684, { metalness: .35, roughness: .5 }), kayuM = M(0x8a5a33), titikM = M(0xffffff, { emissive: 0xffffff, emissiveIntensity: .35 }), selesaiM = 0xe63946;
   let root = null, st = [], cur = 0, prog = 0, hold = false, ready = false, salah = 0, dapat = 0, hint = 0, bersih = 0, total = 0, chug = 0;
-  const mudah = kataT(1).filter(k => 'bola buku topi susu dadu palu sapi baju kayu'.includes(k.w)), kol = L.r < 1 ? mudah : L.cw < 3 ? kataT(1) : L.cw === 3 ? kataT(2) : L.cw === 4 ? kataT(3) : kataDunia(L.cw).filter(k => k.w.length < 7), NM = namaTulis(), pakaiNama = !arab && NM && L.p === 2 && L.w % 2 === 0;
-  const words = arab ? [TULIS_ARAB[L.cw % 5]] : pilihBelajar(kol, k => 'baca ' + k.w, L.w === 0 && L.p === 2 ? 1 : 2).map(k => [...k.w]), kunci = arab ? [] : words.map(w => w.join('')); if (pakaiNama) { if (L.w === 0 && NM.length > 3) { words.length = kunci.length = 0; } words.unshift([...NM]); kunci.unshift('@'); } let wi = 0, li = 0; const tol = L.toleransi;
+  const { words, kunci } = bahanTulis(L, arab), tol = L.toleransi; let wi = 0, li = 0;
   const strip = (pts, w, m, y) => { const P = [], N = [], I = []; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l * w, nz = dx / l * w; P.push(p.x + nx, y, p.z + nz, p.x - nx, y, p.z - nz); N.push(0, 1, 0, 0, 1, 0); if (i) { const k = i * 2; I.push(k - 2, k, k - 1, k - 1, k, k + 1); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); g.userData.own = true; const mm = m.clone(); mm.side = THREE.DoubleSide; const o = new THREE.Mesh(g, mm); o.receiveShadow = true; return o; };
   function build(ch) {
     if (root) root.removeFromParent(); root = grp(); sc.add(root); st = []; const src = HURUF[ch], all = src.flat(), xs = all.map(p => p[0]), ys = all.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min(6 / Math.max(.7, x1 - x0), 8 / (y1 - y0), 4.6), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, jl = new Vox();
