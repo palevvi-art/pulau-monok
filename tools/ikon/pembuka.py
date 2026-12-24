@@ -19,7 +19,7 @@ async def m():
         b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); g = await (await b.new_context(viewport={'width': 600, 'height': 900}, service_workers='block')).new_page(); g.on('pageerror', lambda e: print('GALAT', e))
         await g.goto(f'http://127.0.0.1:{PORT}/index.html'); await tunggu(g, '()=>!!document.querySelector("#play")&&!document.querySelector("#play").disabled'); await g.evaluate(JS)
         async def ambil(js): return Image.open(io.BytesIO(base64.b64decode((await g.evaluate(js)).split(',')[1]))).convert('RGBA')
-        i = await ambil('pulauP()'); i.resize((720, 720), Image.LANCZOS).save(P + 'pulau.webp', quality=86, method=6); print('pulau', i.getbbox())
+        i = await ambil('pulauP()'); i = i.resize((720, 720), Image.LANCZOS); i.crop(i.getbbox()).save(P + 'pulau.webp', quality=86, method=6); print('pulau', i.getbbox())
         i = biru(await ambil('awanP()')); i = i.crop(i.getbbox()); i.resize((360, round(i.height * 360 / i.width)), Image.LANCZOS).save(P + 'awan.webp', quality=84, method=6); await b.close()
         k = Image.new('RGBA', (22, 22), (0, 0, 0, 0)); import math # pusaran portal: pola balok yang sama dengan portal 3D, putih tembus pandang supaya ikut warna dunianya
         for x in range(22):
