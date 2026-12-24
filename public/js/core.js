@@ -79,7 +79,13 @@ const pasangMutu = () => { DPR = LOW ? 1 : resolusi(mutu); }; pasangMutu();
 let W = 1, H = 1, G = null; // G = game/adegan yang sedang jalan
 // ukuran layar tempat game digambar. innerWidth ikut berubah kalau halamannya sedang dizoom, badan halaman tidak
 const lebarL = () => document.body.clientWidth || innerWidth, tinggiL = () => document.body.clientHeight || innerHeight;
-let TRS = null; const bagianL = () => TRS ? 1 : G && G.area ? G.area() : 1; // TRS = pembuka atau layar pindah yang sedang tampil (lintas.js)
+let TRS = null, LAMBAT = false;
+// HP lambat: ketajaman turun sejak layar pertama. HP yang sangat lambat: pulau pembukanya diam, dan layar pindah cukup awan tanpa adegan 3D
+function ringankan(raw) {
+  pantau(raw); if (busy || document.hidden || raw > 3 || !document.body.classList.contains('siap')) return; const n = TRS.berat = raw > .085 ? (TRS.berat || 0) + 1 : Math.max(0, (TRS.berat || 0) - 2);
+  if (n === 5 && mutu < MUTU.length - 1) { mutu = MUTU.length - 1; pasangMutu(); size(); } if (n >= 14) { LAMBAT = true; TRS.diam = !TRS.turun; }
+}
+const bagianL = () => TRS ? 1 : G && G.area ? G.area() : 1; // TRS = pembuka atau layar pindah yang sedang tampil (lintas.js)
 function size() {
   jeda = false;
   // adegan latihan hanya memakai bagian atas layar; bawahnya untuk soal
@@ -305,7 +311,7 @@ async function lintasi(t) {
 }
 async function go(name, arg) {
   if (busy) return; if (!SC[name] || (waktuHabis() && document.body.classList.contains('main') && !['peta', 'tumbuh', 'telur'].includes(name))) { name = 'peta'; arg = undefined; } /* waktu main habis: hanya bisa ke peta */ const asal = terakhir; terakhir = [name, arg]; busy = true; const w = $('#wipe'); A.whoosh();
-  if (G && !manual && !tenang() && !document.hidden && document.body.classList.contains('main')) await lintasi(pilihLintas(asal, terakhir)); else { w.className = 'on awan'; await new Promise(r => setTimeout(r, G ? 430 : 30)); }
+  if (G && !manual && !LAMBAT && !tenang() && !document.hidden && document.body.classList.contains('main')) await lintasi(pilihLintas(asal, terakhir)); else { w.className = 'on awan'; await new Promise(r => setTimeout(r, G ? 430 : 30)); }
   const old = G; A.id++; if (TRS && TRS.jenis !== 'pembuka') buangTR(); FX.list = []; FX.m = null; if (old) { buangAdegan(old.scene); old.exit && old.exit(); }
   bend.value = 0; $('#hud').innerHTML = ''; $('#modal').hidden = true; paused = false; document.body.dataset.s = name;
   G = null; const g = SC[name](arg); g.name = name; if (MAINAN[name]) { S.coba = { ...(S.coba || {}), [name]: 1 }; save(); } G = g; size(); { // benda yang muncul di tengah main dan serpihan bintang dirakit di kartu grafis sekarang, selagi layar tertutup
@@ -351,7 +357,7 @@ function step(dt) { if (!G || paused) return; T += dt; stepTweens(dt); G.update(
 let ke = 0, hal = 1 / 60, jeda = false, ukur = { n: 0, t: 0, dulu: 0, kunci: false, lewat: 0 };
 function gambar() { const b = MUTU[mutu][1]; if (++ke % b === 0) R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam); }
 function frame(ms) {
-  requestAnimationFrame(frame); if (TRS) { const rw = (ms - last) / 1000, d = Math.min(.05, Math.max(0, rw)); last = ms; A.tick(); TRS.umur = (TRS.umur || 0) + d; TRS.update(d, TRS.lama ? Math.min(1, TRS.umur / TRS.lama) : TRS.umur); gerakLangit(TRS.scene, TRS.umur); if (++ke % MUTU[mutu][1] === 0) R.shadowMap.needsUpdate = true; R.render(TRS.scene, TRS.cam); if (TRS.jenis === 'pembuka') pantau(rw); /* HP lambat: ketajaman turun sejak layar pertama */ return; }
+  requestAnimationFrame(frame); if (TRS) { if (TRS.diam) { last = ms; A.tick(); return; } const rw = (ms - last) / 1000, d = Math.min(.05, Math.max(0, rw)); last = ms; A.tick(); TRS.umur = (TRS.umur || 0) + d; TRS.update(d, TRS.lama ? Math.min(1, TRS.umur / TRS.lama) : TRS.umur); gerakLangit(TRS.scene, TRS.umur); if (++ke % MUTU[mutu][1] === 0) R.shadowMap.needsUpdate = true; R.render(TRS.scene, TRS.cam); if (TRS.jenis === 'pembuka') ringankan(rw); return; }
   if (manual) return; const raw = (ms - last) / 1000; last = ms; A.tick(); if (!G) return;
   if (paused) { if (!jeda) { jeda = true; gambar(); } return; } jeda = false; // papan terbuka: dunia diam, HP istirahat
   // langkah waktu dihaluskan supaya gerak tetap rata walau satu-dua frame telat

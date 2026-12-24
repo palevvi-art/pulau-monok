@@ -157,9 +157,8 @@ body.pindah>*:not(#c):not(#wipe):not(#nmD):not(#toast):not(#title):not(#putar){v
 /* pembuka: pulau kecil di langit, huruf jatuh satu-satu, lalu awan terbelah dan dunia 3D terlihat */
 #title{--sun:#ffc928;--coral:#ff6b4a;justify-content:flex-start;overflow:hidden}#title>*{position:relative}
 #title .langit{position:absolute;inset:0}.langit b{position:absolute;inset:0;background:linear-gradient(#2f9cf0,#8fd6ff 62%,#e9f8ff);transition:opacity .7s .15s}
-.langit i{--w:150px;position:absolute;width:var(--w);height:calc(var(--w)*.56);background:url(../gambar/awan.webp) center/100% 100%;animation:hanyut 9s ease-in-out infinite alternate}
-.langit i:nth-of-type(1){left:-8%;top:12%}.langit i:nth-of-type(2){--w:110px;right:-6%;top:24%;opacity:.85;animation-duration:12s}.langit i:nth-of-type(3){--w:210px;left:-22%;top:56%;animation-duration:11s}.langit i:nth-of-type(4){--w:230px;right:-26%;top:66%}.langit i:nth-of-type(5){--w:340px;left:-24%;bottom:-3%;animation-duration:14s}.langit i:nth-of-type(6){--w:360px;right:-30%;bottom:-5%;animation-duration:12s}
-@keyframes hanyut{to{transform:translateX(26px)}}
+.langit i{--w:150px;position:absolute;width:var(--w);height:calc(var(--w)*.56);background:url(../gambar/awan.webp) center/100% 100%}
+.langit i:nth-of-type(1){left:-8%;top:12%}.langit i:nth-of-type(2){--w:110px;right:-6%;top:24%;opacity:.85}.langit i:nth-of-type(3){--w:210px;left:-22%;top:56%}.langit i:nth-of-type(4){--w:230px;right:-26%;top:66%}.langit i:nth-of-type(5){--w:340px;left:-24%;bottom:-3%}.langit i:nth-of-type(6){--w:360px;right:-30%;bottom:-5%}
 #title h1{margin:0;padding-top:7.500vh;font-size:clamp(34px,11.4vw,74px);transition:transform .7s cubic-bezier(.3,1.4,.5,1)}#title h1 i{--b:0 .055em 0 #d98200,0 .11em 0 #b96a00,0 .165em 0 #7d4300,0 .26em .12em #0b3d7a40;text-shadow:var(--b);animation:jatuh .62s cubic-bezier(.3,1.5,.5,1) backwards,huruf 3.4s ease-in-out 1.4s infinite;animation-delay:calc(var(--u)*.07s + .1s),calc(var(--u)*.11s + 1.5s)}#title h1 i:nth-child(even){text-shadow:0 .055em 0 #9cc8ef,0 .11em 0 #5f9bd6,0 .165em 0 #143a6e,0 .26em .12em #0b3d7a40}
 @keyframes jatuh{from{transform:translateY(-1.8em) rotate(18deg) scale(.7);opacity:0}}
 /* gambar diam ini potret bingkai pertama layarPembuka(), dengan ukuran dan letak yang sama, jadi peralihannya tidak terlihat */

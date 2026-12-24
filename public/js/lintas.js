@@ -78,5 +78,5 @@ function pilihLintas(dari, ke) {
 }
 // dari pembuka ke peta: kamera mendekat ke Oyen, awan menutup, lalu terbuka di peta
 async function tutupPembuka() {
-  if (!TRS) return; const w = $('#wipe'), cepat = tenang() || document.hidden; document.body.classList.add('pindah'); busy = true; if (!cepat) { TRS.pergi(); await jedaL(420); } w.className = 'on awan'; await jedaL(340); buangTR(); size(); R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam); document.body.classList.remove('pindah'); w.className = 'lepas awan'; busy = false; setTimeout(() => { if (w.className === 'lepas awan') w.className = ''; }, 520);
+  if (!TRS) return; const w = $('#wipe'), cepat = LAMBAT || tenang() || document.hidden; document.body.classList.add('pindah'); busy = true; if (!cepat) { TRS.pergi(); await jedaL(420); } w.className = 'on awan'; await jedaL(340); buangTR(); size(); R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam); document.body.classList.remove('pindah'); w.className = 'lepas awan'; busy = false; setTimeout(() => { if (w.className === 'lepas awan') w.className = ''; }, 520);
 }
