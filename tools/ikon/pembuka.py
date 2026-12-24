@@ -7,7 +7,7 @@ from PIL import Image, ImageFilter
 def tempel(dasar, a, x, y): t = Image.new('RGBA', dasar.size, (0, 0, 0, 0)); t.paste(a, (x, y)); dasar.alpha_composite(t)
 JS = r"""
 window.jep=(sc,cam,w,h)=>{const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(w,h,false);r.setClearColor(0,0);r.outputColorSpace=R.outputColorSpace;r.toneMapping=R.toneMapping;r.toneMappingExposure=R.toneMappingExposure;r.shadowMap.enabled=true;r.shadowMap.type=R.shadowMap.type;r.render(sc,cam);const u=r.domElement.toDataURL('image/png');r.dispose();return u};
-window.pulauP=()=>{const t=layarPembuka();t.update(0,0);const c=new THREE.PerspectiveCamera(36,1,.1,300);c.position.copy(t.cam.position);c.quaternion.copy(t.cam.quaternion);const sc=t.scene;sc.fog=null;sc.children.forEach(o=>{if(!o.isLight&&!(o.children||[]).some(q=>q.geometry&&q.geometry===0)&&o!==sc.children.find(q=>q.type==='Group'&&q.children.length>8))if(!(o.target||o.isLight))o.visible=false});return jep(sc,c,1200,1200)};
+window.pulauP=()=>{const t=layarPembuka();t.update(0,0);const c=new THREE.PerspectiveCamera(36,1,.1,300);c.position.copy(t.cam.position);c.quaternion.copy(t.cam.quaternion);const sc=t.scene;sc.fog=null;sc.children.forEach(o=>{if(!o.isLight&&!(o.children||[]).some(q=>q.geometry&&q.geometry===0)&&o!==sc.children.find(q=>q.type==='Group'&&q.children.length>8))if(!(o.target||o.isLight))o.visible=false});return jep(sc,c,1700,1700)};
 window.lampuP=sc=>{sc.add(new THREE.HemisphereLight(0xffffff,0xbfdcf5,2.1));const d=new THREE.DirectionalLight(0xfff4e0,1.9);d.position.set(-4,9,8);sc.add(d)};
 window.awanP=()=>{const sc=new THREE.Scene();lampuP(sc);sc.add(at(awan(),0,-.9,0));const c=new THREE.PerspectiveCamera(20,2,.1,100);c.position.set(0,1,15);c.lookAt(0,0,0);return jep(sc,c,800,400)};0
 """
@@ -19,7 +19,7 @@ async def m():
         b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); g = await (await b.new_context(viewport={'width': 600, 'height': 900}, service_workers='block')).new_page(); g.on('pageerror', lambda e: print('GALAT', e))
         await g.goto(f'http://127.0.0.1:{PORT}/index.html'); await tunggu(g, '()=>!!document.querySelector("#play")&&!document.querySelector("#play").disabled'); await g.evaluate(JS)
         async def ambil(js): return Image.open(io.BytesIO(base64.b64decode((await g.evaluate(js)).split(',')[1]))).convert('RGBA')
-        i = await ambil('pulauP()'); i = i.resize((720, 720), Image.LANCZOS); i.crop(i.getbbox()).save(P + 'pulau.webp', quality=86, method=6); print('pulau', i.getbbox())
+        i = await ambil('pulauP()'); i.crop(i.getbbox()).save(P + 'pulau.webp', quality=86, method=6); print('pulau', i.getbbox())
         i = biru(await ambil('awanP()')); i = i.crop(i.getbbox()); i.resize((360, round(i.height * 360 / i.width)), Image.LANCZOS).save(P + 'awan.webp', quality=84, method=6); await b.close()
         k = Image.new('RGBA', (22, 22), (0, 0, 0, 0)); import math # pusaran portal: pola balok yang sama dengan portal 3D, putih tembus pandang supaya ikut warna dunianya
         for x in range(22):
