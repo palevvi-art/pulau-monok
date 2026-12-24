@@ -27,6 +27,7 @@ npm run dev     # buka http://localhost:5173
 | `public/js/baca.js`, `nulis.js`, `ngaji.js`, `ucap.js`, `tanding.js` | permainan |
 | `public/js/mainan.js`, `penjaga.js` | permainan tambahan 1.1 dan cara tanding penjaga dunia (susunannya di `SUSUNAN`, `data.js`) |
 | `public/js/coba.js` | Pulau Coba-Coba (8 kegiatan bebas), Lapangan Gerak, dan ringkasan minat dan gerak untuk menu Ortu. Catatannya (`S.minat`, `S.motorik`, `S.tangan`, `S.ideLog`) hanya ada di HP |
+| `public/js/lintas.js` | pembuka 3D dan layar pindah 3D (portal, lompat, balon, kendaraan tiap dunia). Gambar diamnya dibuat `tools/ikon/pembuka.py` |
 | `public/js/peta.js`, `taman.js`, `studio.js`, `telur.js` | peta, taman, gambar jadi Mono, telur |
 | `public/js/ui.js` | tampilan, profil, menu orang tua |
 | `public/audio` | suara dan musik; peta potongannya di `js/suara-map.js` |

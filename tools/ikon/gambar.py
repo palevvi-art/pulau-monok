@@ -58,8 +58,6 @@ async def m():
         k = await potret(pg, depan(17, .1, '')); S(tepi(k, 17), 432).save(A + 'splash_ikon.png')
         # satu warna untuk ikon bertema: siluet dengan mata dan mulut berlubang
         k = await potret(pg, depan(13.6, .1, '')); q = np.array(k).astype(int); gelap = (q[..., :3].max(-1) < 135); al = np.where(gelap, 0, q[..., 3]).astype('uint8'); M_ = Image.new('RGBA', k.size, (255, 255, 255, 0)); M_.putalpha(Image.fromarray(al)); S(M_, 432).save(A + 'ikon_satuwarna.png')
-        o = await potret(pg, "()=>jepret(oyenIkon(),{w:900,h:1100,z:12,y:1.9,ly:1.55})"); o = o.crop(o.getbbox()); o.resize((round(o.width * 300 / o.height), 300), Image.LANCZOS).save(P + 'gambar/oyen.webp', quality=88, method=6)
-        o = await potret(pg, "()=>jepret(pulauIkon(),{w:1400,h:1100,z:14,y:3.4,ly:.2,fov:26})"); o = o.crop(o.getbbox()); o.resize((560, round(o.height * 560 / o.width)), Image.LANCZOS).save(P + 'gambar/pulau.webp', quality=86, method=6); print('pulau', o.size)
         lb = Image.new('RGB', (1500, 900), (90, 180, 245)); lb.paste(S(penuh, 440), (10, 10)); lb.paste(S(aman, 220), (460, 10)); lb.paste(S(kecil, 48), (460, 240)); x = 0
         for n in await pg.evaluate('Object.keys(MENU)'):
             f = rapat(await potret(pg, f"()=>jepret(grp(MENU.{n}()),{{w:900,h:900,z:9,y:2.1,ly:.1,fov:40}})"), 132); f.save(P + f'gambar/m-{n}.webp', quality=88, method=6); lb.paste((255, 255, 255), (10 + x * 150, 470, 150 + x * 150, 610)); lb.paste(f, (14 + x * 150, 474), f); g = f.resize((38, 38), Image.LANCZOS); lb.paste(g, (60 + x * 150, 625), g); x += 1

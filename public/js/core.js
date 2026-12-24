@@ -79,11 +79,12 @@ const pasangMutu = () => { DPR = LOW ? 1 : resolusi(mutu); }; pasangMutu();
 let W = 1, H = 1, G = null; // G = game/adegan yang sedang jalan
 // ukuran layar tempat game digambar. innerWidth ikut berubah kalau halamannya sedang dizoom, badan halaman tidak
 const lebarL = () => document.body.clientWidth || innerWidth, tinggiL = () => document.body.clientHeight || innerHeight;
+let TRS = null; const bagianL = () => TRS ? 1 : G && G.area ? G.area() : 1; // TRS = pembuka atau layar pindah yang sedang tampil (lintas.js)
 function size() {
   jeda = false;
   // adegan latihan hanya memakai bagian atas layar; bawahnya untuk soal
-  W = lebarL(); H = Math.round(tinggiL() * (G && G.area ? G.area() : 1)); canvas.style.height = H + 'px'; pasangMutu(); R.setPixelRatio(DPR); R.setSize(W, H, false);
-  if (G) fit(G.cam);
+  W = lebarL(); H = Math.round(tinggiL() * bagianL()); canvas.style.height = H + 'px'; pasangMutu(); R.setPixelRatio(DPR); R.setSize(W, H, false);
+  if (G) fit(G.cam); if (TRS) fit(TRS.cam);
 }
 // kamera: jaga agar lebar minimum tetap kelihatan di HP tegak
 function fit(cam) {
@@ -91,7 +92,7 @@ function fit(cam) {
   const hv = 2 * Math.atan(Math.tan((u.h || 50) * Math.PI / 360) / a) * 180 / Math.PI;
   cam.fov = Math.max(u.v || 45, Math.min(hv, 82)); cam.updateProjectionMatrix();
 }
-let ukT = 0; addEventListener('resize', () => { clearTimeout(ukT); ukT = setTimeout(() => { if (lebarL() !== W || Math.round(tinggiL() * (G && G.area ? G.area() : 1)) !== H) size(); }, 80); });
+let ukT = 0; addEventListener('resize', () => { clearTimeout(ukT); ukT = setTimeout(() => { if (lebarL() !== W || Math.round(tinggiL() * bagianL()) !== H) size(); }, 80); });
 const mkCam = (h, v) => { const c = new THREE.PerspectiveCamera(50, 1, .1, 300); c.userData = { h, v }; return c; };
 
 /* ---------- bahan & bentuk ---------- */
@@ -290,20 +291,27 @@ let busy = false, paused = false;
 let teksLama = null; const contohTeks = () => { const o = mesh(geo('p1', () => new THREE.PlaneGeometry(1, 1)), bendy(new THREE.MeshBasicMaterial({ map: textTex('a'), transparent: true, depthWrite: false, fog: false })), 0, -50, 0, false), l = teksLama; teksLama = o.material; if (l) setTimeout(() => l.dispose(), 3000); return o; }; // bahan baru tiap adegan, karena jumlah lampunya berbeda
 // contoh tiap jenis bahan: tembus pandang, menyala, dan tulisan. Merakitnya bisa membekukan layar sampai satu detik di Windows, jadi dilakukan di balik tirai
 const bahanUmum = () => [kotak(.1, .1, .1, M(0xffffff, { transparent: true, opacity: .5 }), 0, -50, 0), kotak(.1, .1, .1, M(0xffffff), 0, -50, 0), kotak(.1, .1, .1, KACA, 0, -50, 0), vm('contohnyala', .1, v => v.box(0, 0, 0, 1, 1, 1, 0xffffff + NYALA)), contohTeks()], KACA = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55 });
-const VERSI = '1.2'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
+const VERSI = '1.3'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
 const SC = {}; // diisi peta, baca, nulis, ngaji, ucap, tanding, telur, taman, studio
 // acak urutan suku kata sampai deretannya tidak terbaca sebagai kata kasar
 const acakAman = (a, t = s => s) => { let o = a; for (let i = 0; i < 40; i++) { o = shuffle(a); if (!KataLarang.cek(o.map(t).join(''))) break; } return o; };
 let terakhir = ['peta']; // adegan yang sedang dimainkan, dipakai tombol Ulangi dari awal
+const buangAdegan = sc => sc.traverse(o => { if (o.isDirectionalLight) o.dispose(); /* peta bayangan 1024x1024: dulu menumpuk tiap pindah layar */ if (o.geometry && o.geometry.type === 'SphereGeometry') o.geometry.dispose(); if (o.geometry && o.geometry.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }), buangTR = () => { const t = TRS; TRS = null; if (t) buangAdegan(t.scene); }, jedaL = d => new Promise(r => setTimeout(r, d));
+// menjalankan satu layar pindah sampai layarnya tertutup penuh, lalu adegan baru dirakit di balik tutupnya
+async function lintasi(t) {
+  const w = $('#wipe'); $('#modal').hidden = true; document.body.classList.add('pindah'); TRS = t; t.umur = 0; t.update(0, 0); size(); $('#nmD').innerHTML = t.nama || ''; if (t.warna) w.style.setProperty('--pc', '#' + t.warna.toString(16).padStart(6, '0'));
+  const tutup = t.tutup === 'portal' ? .1 : .3; await new Promise(r => { const b = performance.now() + t.lama * 1000 + 2500; const cek = () => t.umur >= t.lama - tutup || performance.now() > b ? r() : setTimeout(cek, 16); cek(); }); /* kalau layar mati di tengah jalan, tetap lanjut */
+  w.className = 'on ' + t.tutup; await jedaL(tutup * 1000 + 50); $('#nmD').innerHTML = '';
+}
 async function go(name, arg) {
-  if (busy) return; if (!SC[name] || (waktuHabis() && document.body.classList.contains('main') && !['peta', 'tumbuh', 'telur'].includes(name))) { name = 'peta'; arg = undefined; } /* waktu main habis: hanya bisa ke peta */ terakhir = [name, arg]; busy = true; const w = $('#wipe'); w.className = 'on'; A.whoosh();
-  await new Promise(r => setTimeout(r, G ? 430 : 30));
-  const old = G; A.id++; FX.list = []; FX.m = null; if (old) { old.scene.traverse(o => { if (o.geometry && o.geometry.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); old.exit && old.exit(); }
+  if (busy) return; if (!SC[name] || (waktuHabis() && document.body.classList.contains('main') && !['peta', 'tumbuh', 'telur'].includes(name))) { name = 'peta'; arg = undefined; } /* waktu main habis: hanya bisa ke peta */ const asal = terakhir; terakhir = [name, arg]; busy = true; const w = $('#wipe'); A.whoosh();
+  if (G && !manual && !tenang() && !document.hidden && document.body.classList.contains('main')) await lintasi(pilihLintas(asal, terakhir)); else { w.className = 'on awan'; await new Promise(r => setTimeout(r, G ? 430 : 30)); }
+  const old = G; A.id++; if (TRS && TRS.jenis !== 'pembuka') buangTR(); FX.list = []; FX.m = null; if (old) { buangAdegan(old.scene); old.exit && old.exit(); }
   bend.value = 0; $('#hud').innerHTML = ''; $('#modal').hidden = true; paused = false; document.body.dataset.s = name;
   G = null; const g = SC[name](arg); g.name = name; if (MAINAN[name]) { S.coba = { ...(S.coba || {}), [name]: 1 }; save(); } G = g; size(); { // benda yang muncul di tengah main dan serpihan bintang dirakit di kartu grafis sekarang, selagi layar tertutup
     const p = grp(...(g.panas ? g.panas() : []), ...bahanUmum()); p.traverse(o => { o.frustumCulled = false; }); g.scene.add(p); FX.burst(V(0, 0, 0), 2, WARNA); FX.step(.001); R.shadowMap.needsUpdate = true; R.render(g.scene, g.cam); p.removeFromParent(); FX.list = []; FX.step(0); }
   G.start && G.start(); R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam);
-  await new Promise(r => setTimeout(r, 60)); w.className = 'lepas'; busy = false; setTimeout(() => { if (w.className === 'lepas') w.className = ''; }, 520);
+  await new Promise(r => setTimeout(r, 60)); document.body.classList.remove('pindah'); const lp = w.className = w.className.replace('on', 'lepas'); busy = false; setTimeout(() => { if (w.className === lp) w.className = ''; }, 520);
 }
 // masukan sentuh: posisi layar -> adegan
 const ray = new THREE.Raycaster(), nd = new THREE.Vector2();
@@ -335,7 +343,7 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); if (G && G.gulir && 
     e.preventDefault(); const b = q.target.closest && q.target.closest('button,a,label') || q.target; if (b.isConnected && b.click) b.click();
   } }, o);
 })();
-addEventListener('keydown', e => { if (G && !busy && !paused && G.key) G.key(e.key); });
+addEventListener('keydown', e => { if (G && !TRS && !busy && !paused && G.key) G.key(e.key); });
 
 /* ---------- putaran utama ---------- */
 let last = 0, T = 0, manual = false;
@@ -343,7 +351,8 @@ function step(dt) { if (!G || paused) return; T += dt; stepTweens(dt); G.update(
 let ke = 0, hal = 1 / 60, jeda = false, ukur = { n: 0, t: 0, dulu: 0, kunci: false, lewat: 0 };
 function gambar() { const b = MUTU[mutu][1]; if (++ke % b === 0) R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam); }
 function frame(ms) {
-  requestAnimationFrame(frame); if (manual) return; const raw = (ms - last) / 1000; last = ms; A.tick(); if (!G) return;
+  requestAnimationFrame(frame); if (TRS) { const d = Math.min(.05, Math.max(0, (ms - last) / 1000)); last = ms; A.tick(); TRS.umur = (TRS.umur || 0) + d; TRS.update(d, TRS.lama ? Math.min(1, TRS.umur / TRS.lama) : TRS.umur); gerakLangit(TRS.scene, TRS.umur); R.shadowMap.needsUpdate = true; R.render(TRS.scene, TRS.cam); return; }
+  if (manual) return; const raw = (ms - last) / 1000; last = ms; A.tick(); if (!G) return;
   if (paused) { if (!jeda) { jeda = true; gambar(); } return; } jeda = false; // papan terbuka: dunia diam, HP istirahat
   // langkah waktu dihaluskan supaya gerak tetap rata walau satu-dua frame telat
   hal = raw > .1 ? 1 / 60 : hal + (Math.min(.05, raw) - hal) * .35; step(hal); if (!G) return; gambar(); pantau(raw); if (document.body.classList.contains('main')) catatWaktu(Math.min(raw, 1));
