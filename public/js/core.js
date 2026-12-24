@@ -213,7 +213,7 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); tulis(); 
 canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 /* ---------- tween & jam ---------- */
-const E = { lin: t => t, out: t => 1 - (1 - t) ** 3, io: t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, back: t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2, bounce: t => { const n = 7.56, d = 2.75; return t < 1 / d ? n * t * t : t < 2 / d ? n * (t -= 1.5 / d) * t + .75 : t < 2.5 / d ? n * (t -= 2.25 / d) * t + .9375 : n * (t -= 2.625 / d) * t + .984; } };
+const E = { lin: t => t, out: t => 1 - (1 - t) ** 3, io: t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, back: t => 1 + 1.45 * (t - 1) ** 3 + .45 * (t - 1) ** 2, /* hampir tanpa mantul, supaya tidak terlihat berkedut */ bounce: t => { const n = 7.56, d = 2.75; return t < 1 / d ? n * t * t : t < 2 / d ? n * (t -= 1.5 / d) * t + .75 : t < 2.5 / d ? n * (t -= 2.25 / d) * t + .9375 : n * (t -= 2.625 / d) * t + .984; } };
 let tw = [];
 const tween = (d, fn, e = E.out, delay = 0) => new Promise(r => tw.push({ t: -delay, d, fn, e, r, g: G }));
 const wait = d => tween(d, () => { });
@@ -224,7 +224,7 @@ function stepTweens(dt) {
 
 /* ---------- partikel bintang ---------- */
 const FX = { list: [], m: null, burst(p, n = 14, col = 0xffd23f, pow = 4, s = .16) { // semua serpihan digambar sekaligus
-  if (!G) return;
+  if (!G) return; n = Math.ceil(n * (n < 15 ? .45 : .7)); pow *= .85; // sentuhan biasa cukup beberapa serpihan, yang ramai hanya untuk perayaan
   for (let i = 0; i < n; i++) { const a = rnd(6.28), u = rnd(-.2, 1), k = s * rnd(.6, 1.3); this.list.push({ p: V(p.x, p.y, p.z), v: V(Math.cos(a) * pow * rnd(.4, 1), (u + .5) * pow, Math.sin(a) * pow * rnd(.4, 1)), l: rnd(.6, 1.1), s: k, r: rnd(6), c: Array.isArray(col) ? pick(col) : col }); }
   if (this.list.length > 160) this.list.splice(0, this.list.length - 160);
 }, siap() { const m = this.m = new THREE.InstancedMesh(geo('fx', () => new THREE.BoxGeometry(1, 1, 1)), FXM, 160); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, _c.set(0xffffff)); m.frustumCulled = false; m.count = 0; m.raycast = () => { }; G.scene.add(m); return m; },
@@ -273,8 +273,8 @@ const A = {
   bisu: false, redup(v, t) { if (S.musik && !this.bisu) this.mus.gain.setTargetAtTime(v, this.ctx.currentTime, t); },
   // suara Mono: ocehan pendek dengan nada khas tiap Mono, tidak memotong suara Oyen
   oceh(id, m) { const q = 'k_' + (m === undefined ? Math.floor(rnd(10)) : m), s = SUARA_A[q]; if (!this.buf || !this.buf[0] || !S.suara || !s) return; const h = typeof id === 'number' ? id : [...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0) & 255, 7), b = this.ctx.createBufferSource(), g = this.ctx.createGain(); b.buffer = this.buf[0]; b.playbackRate.value = .86 + (h * 7 % 11) / 11 * .5 + rnd(-.03, .03); g.gain.value = .8; b.connect(g); g.connect(this.vo); b.start(0, s[0], s[1]); },
-  coin(n = 0) { this.nada('koin', PENTA[n % 11] - 5, .6); getar(8); }, ok() { this.s('benar', { acak: 0 }); getar([12, 30, 18]); }, no() { this.s('salah', { acak: 0, v: .8 }); getar(35); },
-  hop() { this.s('lompat', { v: .7 }); }, land() { this.s('mendarat', { v: .8 }); getar(10); }, tap() { this.s('ketuk'); getar(6); }, whoosh() { this.s('desir'); }, tut() { this.s('tut', { acak: 0 }); }, chug() { this.s('chug', { acak: .12 }); }, win() { this.s('menang', { acak: 0 }); this.sorak(.5); getar([20, 40, 20, 40, 60]); },
+  coin(n = 0) { this.nada('koin', PENTA[n % 11] - 5, .6); }, ok() { this.s('benar', { acak: 0 }); getar(12); }, no() { this.s('salah', { acak: 0, v: .8 }); getar(18); },
+  hop() { this.s('lompat', { v: .7 }); }, land() { this.s('mendarat', { v: .8 }); }, tap() { this.s('ketuk'); }, whoosh() { this.s('desir'); }, tut() { this.s('tut', { acak: 0 }); }, chug() { this.s('chug', { acak: .12 }); }, win() { this.s('menang', { acak: 0 }); this.sorak(.5); getar([15, 40, 25]); },
   sorak(d = 0) { setTimeout(() => { const s = SUARA_A.k_sorak; if (!this.buf || !this.buf[0] || !S.suara) return; const b = this.ctx.createBufferSource(), g = this.ctx.createGain(); g.gain.value = .5; b.buffer = this.buf[0]; b.connect(g); g.connect(this.vo); b.start(0, s[0], s[1]); }, d * 1000); },
   langkah() { this.s('langkah' + Math.floor(rnd(4)), { acak: .12 }); },
   // lagu berputar mulus; berganti dengan pudar silang
@@ -289,7 +289,7 @@ const muatSuara = () => ['suara-a', 'suara-b', 'sfx', 'suara-c'].map(f => fetch(
 try { A.data = muatSuara(); } catch (e) { }
 /* ---------- guncangan kamera ---------- */
 const pakaiTenang = () => document.body.classList.toggle('tenang', !!S.tenang);
-let gempa = 0; const tenang = () => !!S.tenang || KURANGI.matches, KURANGI = matchMedia('(prefers-reduced-motion:reduce)'), guncang = (v = .25) => { if (!tenang()) gempa = Math.max(gempa, v * .6); getar(Math.round(v * 120)); };
+let gempa = 0; const tenang = () => !!S.tenang || KURANGI.matches, KURANGI = matchMedia('(prefers-reduced-motion:reduce)'), guncang = (v = .25) => { if (!tenang()) gempa = Math.max(gempa, v * .25); getar(Math.round(v * 40)); };
 const puji = () => 'u_p' + Math.floor(rnd(5)), ups = () => 'u_o' + Math.floor(rnd(3));
 
 /* ---------- pindah adegan ---------- */
@@ -297,7 +297,7 @@ let busy = false, paused = false;
 let teksLama = null; const contohTeks = () => { const o = mesh(geo('p1', () => new THREE.PlaneGeometry(1, 1)), bendy(new THREE.MeshBasicMaterial({ map: textTex('a'), transparent: true, depthWrite: false, fog: false })), 0, -50, 0, false), l = teksLama; teksLama = o.material; if (l) setTimeout(() => l.dispose(), 3000); return o; }; // bahan baru tiap adegan, karena jumlah lampunya berbeda
 // contoh tiap jenis bahan: tembus pandang, menyala, dan tulisan. Merakitnya bisa membekukan layar sampai satu detik di Windows, jadi dilakukan di balik tirai
 const bahanUmum = () => [kotak(.1, .1, .1, M(0xffffff, { transparent: true, opacity: .5 }), 0, -50, 0), kotak(.1, .1, .1, M(0xffffff), 0, -50, 0), kotak(.1, .1, .1, KACA, 0, -50, 0), vm('contohnyala', .1, v => v.box(0, 0, 0, 1, 1, 1, 0xffffff + NYALA)), contohTeks()], KACA = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55 });
-const VERSI = '1.3'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
+const VERSI = '1.3.1'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
 const SC = {}; // diisi peta, baca, nulis, ngaji, ucap, tanding, telur, taman, studio
 // acak urutan suku kata sampai deretannya tidak terbaca sebagai kata kasar
 const acakAman = (a, t = s => s) => { let o = a; for (let i = 0; i < 40; i++) { o = shuffle(a); if (!KataLarang.cek(o.map(t).join(''))) break; } return o; };

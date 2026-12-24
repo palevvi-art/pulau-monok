@@ -28,12 +28,12 @@ function Oyen(g0) { // g0 = gaya yang dicoba di toko; tanpa itu memakai baju yan
     if (t.id !== 'none') hat.add(vm('topi-' + t.id, s, t.f)); if (P_.f) pg.add(vm('pg-' + P_.id, s, P_.f)); if (H_.f) pegang.add(vm('tg-' + H_.id, s, H_.f));
   };
   const k = { g, mode: 'idle', t: rnd(9), blink: 2, dandan,
-    squash(v = .75) { tween(.35, e => { const y = v + (1 - v) * e, x = 1 / Math.sqrt(Math.max(.2, y)); b.scale.set(x, y, x); }, E.back); },
+    squash(v = .75) { v = 1 - (1 - v) * .35; tween(.25, e => { const y = v + (1 - v) * e, x = 1 / Math.sqrt(Math.max(.2, y)); b.scale.set(x, y, x); }, E.back); },
     update(dt, sp = 1) {
       k.t += dt * sp; const t = k.t, m = k.mode, f = 14 * dt; const S4 = (o, a, v) => { o.rotation[a] += (v - o.rotation[a]) * Math.min(1, f); };
       if (m === 'run') { const w = Math.sin(t * 13); S4(lL, 'x', w * 1.1); S4(lR, 'x', -w * 1.1); S4(aL, 'x', -w * 1.2); S4(aR, 'x', w * 1.2); S4(aL, 'z', -.15); S4(aR, 'z', .15); b.position.y = Math.abs(Math.cos(t * 13)) * .12; S4(b, 'x', .12); S4(head, 'z', Math.sin(t * 6.5) * .05); S4(head, 'x', -.08); }
       else if (m === 'jump') { S4(lL, 'x', -.7); S4(lR, 'x', .5); S4(aL, 'z', -2.4); S4(aR, 'z', 2.4); S4(b, 'x', 0); }
-      else if (m === 'cheer') { const w = Math.sin(t * 10); S4(aL, 'z', -2.6 + w * .3); S4(aR, 'z', 2.6 + w * .3); S4(aL, 'x', 0); S4(aR, 'x', 0); S4(lL, 'x', 0); S4(lR, 'x', 0); b.position.y = Math.abs(Math.sin(t * 7)) * .35; S4(b, 'x', 0); S4(head, 'x', -.15); S4(head, 'z', w * .1); }
+      else if (m === 'cheer') { const w = Math.sin(t * 10); S4(aL, 'z', -2.6 + w * .3); S4(aR, 'z', 2.6 + w * .3); S4(aL, 'x', 0); S4(aR, 'x', 0); S4(lL, 'x', 0); S4(lR, 'x', 0); b.position.y = Math.abs(Math.sin(t * 7)) * .18; S4(b, 'x', 0); S4(head, 'x', -.15); S4(head, 'z', w * .1); }
       else if (m === 'throw') { S4(aR, 'x', -2.6); S4(aL, 'x', .4); S4(b, 'x', .1); }
       else { const w = Math.sin(t * 2.2); S4(aL, 'x', w * .1); S4(aR, 'x', -w * .1); S4(aL, 'z', -.08); S4(aR, 'z', .08); S4(lL, 'x', 0); S4(lR, 'x', 0); b.position.y = (w + 1) * .018; S4(b, 'x', 0); S4(head, 'z', Math.sin(t * .9) * .07); S4(head, 'x', 0); }
       tail.rotation.y = Math.sin(t * 3) * .4; k.blink -= dt; mt.scale.y = k.blink < .12 ? .15 : 1; if (k.blink < 0) k.blink = rnd(1.6, 4.5);
@@ -116,8 +116,8 @@ function monokMesh(id, st = tahap(id), kl = S.kilau.includes(id)) {
 const BESAR = [.86, 1, 1.16];
 function Monok(i, s = 1, st = tahap(i)) { // tubuh Mono dengan gerak memantul
   s *= BESAR[st]; const b = monokMesh(i, st), g = grp(b); g.scale.setScalar(s);
-  const k = { g, b, i, t: rnd(6), mode: 'idle', hop() { A.oceh(i); tween(.45, e => { b.position.y = Math.sin(e * Math.PI) * .7; b.rotation.y = e * 6.283; }, E.lin).then(() => { b.rotation.y = 0; }); },
-    update(dt) { k.t += dt; const f = k.mode === 'run' ? 11 : k.mode === 'cheer' ? 9 : 2.6, a = k.mode === 'idle' ? .035 : .1, w = Math.sin(k.t * f); b.scale.set(1 - w * a * .6, 1 + w * a, 1 - w * a * .6); if (k.mode !== 'idle') b.position.y = Math.abs(Math.sin(k.t * f * .5)) * .3; } }; return k;
+  const k = { g, b, i, t: rnd(6), mode: 'idle', hop() { A.oceh(i); tween(.45, e => { b.position.y = Math.sin(e * Math.PI) * .32; }, E.lin).then(() => { b.rotation.y = 0; }); },
+    update(dt) { k.t += dt; const f = k.mode === 'run' ? 11 : k.mode === 'cheer' ? 9 : 2.6, a = k.mode === 'idle' ? .02 : .045, w = Math.sin(k.t * f); b.scale.set(1 - w * a * .6, 1 + w * a, 1 - w * a * .6); if (k.mode !== 'idle') b.position.y = Math.abs(Math.sin(k.t * f * .5)) * .18; } }; return k;
 }
 
 /* ---------- benda untuk kata ---------- */
