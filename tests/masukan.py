@@ -35,7 +35,7 @@ async def utama():
         # taman: cubit, tombol, roda
         await g.evaluate("game.manual(false);game.go('taman')"); await g.wait_for_timeout(1200); Z = lambda: g.evaluate('game.g.dbg().zum')
         await T('Start', (0, 150, 420), (1, 250, 420)); await T('Move', (0, 175, 420), (1, 225, 420)); await T('End'); z = await Z(); ok('cubit keluar menjauhkan kamera', z > 1.3, str(z)); await T('Start', (0, 180, 420), (1, 220, 420)); await T('Move', (0, 100, 420), (1, 300, 420)); await T('End'); z = await Z(); ok('cubit masuk mendekatkan kamera', z < .7, str(z))
-        await g.click('.kaca button:nth-child(2)'); ok('tombol lebih jauh', await Z() > z); await g.evaluate('game.g.gulir(1)')
+        await g.click('.kaca button:nth-child(3)'); ok('tombol lebih jauh', await Z() > z); await g.evaluate('game.g.gulir(1)')
         ok('cubit tidak meninggalkan benda terangkat', await g.evaluate('!game.g.dbg().peg&&!PT.on&&!PT.cubit'))
         ok('ubin huruf bebas dari bunga dan trampolin', await g.evaluate("game.g.dbg().ubin.every(u=>Math.hypot(u.position.x+2.9,u.position.z-2.9)>1.7)"))
         # huruf hijaiyah di tengah kotaknya, diukur dari piksel

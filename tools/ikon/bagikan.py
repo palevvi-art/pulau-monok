@@ -1,0 +1,11 @@
+"""Gambar yang muncul saat tautan dibagikan (og.jpg): dunia pulau, Oyen, dan judul."""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gambar import *
+async def m():
+    nyalakan()
+    async with async_playwright() as p:
+        b, pg = await buka(p, 1200, 630); pg.on('pageerror', lambda e: print('GALAT', e)); await pg.evaluate("""A.say=async()=>{};Object.assign(S,{maju:48,monok:[0,1,2,5,7,9,11,14,16,18,20,22],teman:2,lihatDunia:1,desa:1,rumah:{0:{m:'kastil',a:4,d:1},1:{m:'joglo',a:0,d:0},2:{m:'pohon',a:2,d:5},3:{m:'jamur',a:0,d:0},4:{m:'kapsul',a:1,d:1},5:{m:'kue',a:5,d:0}},hias:{0:'mancur',1:'ayunan',2:'tenda',3:'patung'}});document.querySelector('#title').remove();document.body.classList.add('main');game.manual(true);go('taman',6);0""")
+        await tunggu(pg, "()=>G&&G.name==='taman'"); await pg.wait_for_timeout(300); await pg.evaluate("""(()=>{const D=G.dbg();for(let i=0;i<5;i++)G.gulir(1);for(let i=0;i<90;i++)game.step(1/30);D.pulau.forEach(u=>u.nm.scale.set(0,0,0));D.pusatT.set(-9,0,17);for(let i=0;i<60;i++)game.step(1/30);D.pulau.forEach(u=>{u.nm.material.visible=false});game.draw();
+          for(const q of['#hud','#card','#lat','#stars','#toast'])document.querySelector(q)&&(document.querySelector(q).style.display='none');const d=document.createElement('div');d.id='title';d.className='og';d.innerHTML='<h1 style="padding:0;transform:none;font-size:92px;text-align:left"><i>M</i><i>o</i><i>n</i><i>o</i><i>l</i><i>a</i><i>n</i><i>d</i></h1><p style="font:700 33px/1.3 Andika;color:#12325c;margin:34px 0 0;background:#fff;padding:12px 22px 16px;clip-path:var(--k)">Main sambil belajar baca, tulis, dan ngaji</p><img src="gambar/oyen.webp" style="position:absolute;left:150px;bottom:-34px;height:330px">';d.style.cssText='align-items:flex-start;padding:52px 56px;background:linear-gradient(90deg,#e9f8ffd0,#e9f8ff00 62%)';document.body.append(d);const s=document.createElement('style');s.textContent='.og h1 i{animation:none!important;transform:rotate(var(--r))}.siap .og h1{transform:none!important}';document.head.append(s)})()""")
+        await pg.wait_for_timeout(500); await pg.screenshot(path=AKAR + '/public/og.jpg', type='jpeg', quality=86); await b.close()
+asyncio.run(m())

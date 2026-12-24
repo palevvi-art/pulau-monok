@@ -302,7 +302,7 @@ async function go(name, arg) {
   G = null; const g = SC[name](arg); g.name = name; G = g; size(); { // benda yang muncul di tengah main dan serpihan bintang dirakit di kartu grafis sekarang, selagi layar tertutup
     const p = grp(...(g.panas ? g.panas() : []), ...bahanUmum()); p.traverse(o => { o.frustumCulled = false; }); g.scene.add(p); FX.burst(V(0, 0, 0), 2, WARNA); FX.step(.001); R.shadowMap.needsUpdate = true; R.render(g.scene, g.cam); p.removeFromParent(); FX.list = []; FX.step(0); }
   G.start && G.start(); R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam);
-  await new Promise(r => setTimeout(r, 60)); w.className = ''; busy = false;
+  await new Promise(r => setTimeout(r, 60)); w.className = 'lepas'; busy = false; setTimeout(() => { if (w.className === 'lepas') w.className = ''; }, 520);
 }
 // masukan sentuh: posisi layar -> adegan
 const ray = new THREE.Raycaster(), nd = new THREE.Vector2();

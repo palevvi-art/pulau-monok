@@ -6,6 +6,6 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowSplashScreenBackground">@color/langit</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ikon_depan</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_ikon</item>
     </style>
 </resources>

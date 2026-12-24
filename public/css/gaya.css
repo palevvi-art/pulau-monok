@@ -7,8 +7,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{margin:0;heig
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid var(--sea);outline-offset:-4px}
 svg{display:block}[hidden]{display:none!important}
 #c{position:fixed;left:0;top:0;width:100%;height:100%;touch-action:none}
-#wipe{position:fixed;inset:0;background:var(--sun);transform:translateY(101%);transition:transform .4s steps(9);pointer-events:none;z-index:8}#wipe.on{transform:none}
-@media(prefers-reduced-motion:reduce){#wipe,.pop,.papan,.tiga span,#play,.geleng{transition:none!important;animation:none!important}}
+
+@media(prefers-reduced-motion:reduce){#wipe i,#wipe img,.pop,.papan,.tiga span,#play,.geleng{transition:none!important;animation:none!important}}
 /* balok: sudut bergerigi + sisi bawah tebal */
 .bulat,.dunia button,.dock button,.besar,.dengar,.opsi button,.pasang button,.grid button,.tutup,.lv button,.kata,.kartuucap,#play{clip-path:var(--k);box-shadow:inset 0 -6px 0 #0000002b,inset 0 4px 0 #ffffff70}
 .bulat:active,.dunia button:active,.dock button:active,.besar:active,.dengar:active,.opsi button:active,.grid button:active,#play:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #0000002b}
@@ -119,7 +119,7 @@ body:not(.main) #modal{z-index:8}
 .hj{display:inline-block}
 .kaca{position:fixed;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px;z-index:3}.kaca button{width:56px;height:56px;background:#fff;color:var(--sea);font:400 30px/1 Bungee;clip-path:var(--k);box-shadow:inset 0 -6px 0 #0000002b,inset 0 4px 0 #ffffff70;padding:0 0 5px}
 /* gerakan tenang: tanpa lompatan dan goyangan di tombol dan kartu */
-.tenang :is(.pop,.papan,.tiga span,#play,.geleng,.ajak,.angka,#bTelur,.bawah,.bicara,.umpan){animation-duration:.01s!important;animation-iteration-count:1!important}.tenang #wipe{transition-duration:.01s}
+.tenang :is(.pop,.papan,.tiga span,#play,.geleng,.ajak,.angka,#bTelur,.bawah,.bicara,.umpan){animation-duration:.01s!important;animation-iteration-count:1!important}.tenang #wipe i,.tenang #wipe img{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}
 .soal:has(.kartuucap){padding-bottom:16px}
 .saklar{flex-wrap:wrap;gap:6px 22px}.saklar input{flex:none;margin:0}#bAku .pj{font-size:10px;letter-spacing:-.45px;max-width:56px}
 
@@ -142,3 +142,31 @@ body:not(.main) #modal{z-index:8}
 .petamini{position:fixed;left:8px;bottom:calc(12px + env(safe-area-inset-bottom));width:118px;height:126px;background:#2f8fdcd9;clip-path:var(--k);box-shadow:inset 0 0 0 3px #ffffff90;z-index:3;padding:4px}.petamini svg{width:100%;height:100%}.petamini g{cursor:pointer}#pmL,#pmO{pointer-events:none}
 .kaca button{width:52px;height:52px;display:grid;place-items:center}.kaca svg{width:28px}.rumahc img{width:140px;height:140px}.cat{width:64px;height:52px;display:block;margin:8px 0 6px;clip-path:var(--k);box-shadow:inset 0 -6px 0 #0000001f}
 @media(max-height:700px){.rumahc img{width:116px;height:116px}.petamini{width:106px;height:114px}}
+
+/* pergantian layar: tirai langit bertahap, Oyen melompat di tengah */
+#wipe{position:fixed;inset:0;display:grid;grid-template-columns:repeat(6,1fr);pointer-events:none;z-index:8;overflow:hidden}body:not(.main) #wipe{display:none}
+#wipe i{background:#47b0f5;box-shadow:inset 0 10px 0 #fff,inset 0 20px 0 #bfe6ff,inset 0 -10px 0 #fff;transform:translateY(102%);margin-right:-1px}#wipe i:nth-child(even){background:#54b9fa}
+#wipe.on i{transform:none;transition:transform .27s steps(8)}#wipe.lepas i{transform:translateY(-102%);transition:transform .3s steps(9)}#wipe i:nth-child(2),#wipe i:nth-child(5){transition-delay:.05s!important}#wipe i:nth-child(1),#wipe i:nth-child(6){transition-delay:.1s!important}
+#wipe img{position:absolute;left:50%;top:50%;width:92px;margin:-62px 0 0 -46px;opacity:0;transform-origin:50% 100%}#wipe.on img{opacity:1;transition:opacity .1s .2s;animation:loncat .62s infinite}
+@keyframes loncat{0%,100%{transform:translateY(0) scale(1.1,.88)}18%{transform:translateY(-12%) scale(.94,1.07)}50%{transform:translateY(-46%) scale(1)}82%{transform:translateY(-12%) scale(.95,1.06)}}
+/* pembuka: pulau kecil di langit, huruf jatuh satu-satu, lalu awan terbelah dan dunia 3D terlihat */
+#title{--sun:#ffc928;--coral:#ff6b4a;justify-content:flex-start;overflow:hidden}#title>*{position:relative}
+#title .langit{position:absolute;inset:0}.langit b{position:absolute;inset:0;background:linear-gradient(#2f9cf0,#8fd6ff 62%,#e9f8ff);transition:opacity .7s .15s}
+.langit i{--w:150px;position:absolute;width:var(--w);height:calc(var(--w)*.3);background:#fff;clip-path:polygon(0 50%,12% 50%,12% 25%,30% 25%,30% 0,62% 0,62% 25%,84% 25%,84% 50%,100% 50%,100% 100%,0 100%);animation:hanyut 9s ease-in-out infinite alternate;transition:translate .9s cubic-bezier(.6,0,.4,1),opacity .5s .4s}
+.langit i:nth-of-type(1){left:-8%;top:12%}.langit i:nth-of-type(2){--w:110px;right:-6%;top:24%;opacity:.85;animation-duration:12s}.langit i:nth-of-type(3){--w:210px;left:-22%;top:56%;animation-duration:11s}.langit i:nth-of-type(4){--w:230px;right:-26%;top:66%}.langit i:nth-of-type(5){--w:340px;left:-24%;bottom:-3%;animation-duration:14s}.langit i:nth-of-type(6){--w:360px;right:-30%;bottom:-5%;animation-duration:12s}
+@keyframes hanyut{to{transform:translateX(26px)}}
+#title h1{margin:0;padding-top:15vh;font-size:clamp(34px,11.4vw,74px);transition:transform .7s cubic-bezier(.3,1.4,.5,1)}#title h1 i{--b:0 .055em 0 #d98200,0 .11em 0 #b96a00,0 .165em 0 #7d4300,0 .26em .12em #0b3d7a40;text-shadow:var(--b);animation:jatuh .62s cubic-bezier(.3,1.5,.5,1) backwards,huruf 3.4s ease-in-out 1.4s infinite;animation-delay:calc(var(--u)*.07s + .1s),calc(var(--u)*.11s + 1.5s)}#title h1 i:nth-child(even){text-shadow:0 .055em 0 #9cc8ef,0 .11em 0 #5f9bd6,0 .165em 0 #143a6e,0 .26em .12em #0b3d7a40}
+@keyframes jatuh{from{transform:translateY(-1.8em) rotate(18deg) scale(.7);opacity:0}}
+.panggung{width:min(58vw,31vh,300px);margin-top:9vh;transition:transform .75s cubic-bezier(.6,-.3,.7,.6),opacity .35s .35s}.apung{position:relative;animation:apung 3.2s ease-in-out infinite}.apung img{display:block}.pl{width:100%}.oy{position:absolute;width:27%;left:37%;bottom:44%;transform-origin:50% 100%;animation:loncat .84s infinite}.apung s{position:absolute;left:42%;bottom:42.500%;width:17%;height:4.500%;background:#1d6b2a;opacity:.3;animation:bayang .84s infinite}
+@keyframes apung{50%{transform:translateY(-10px)}}@keyframes bayang{50%{transform:scale(.6);opacity:.16}}
+.muat{width:min(56vw,250px);margin-top:4vh;transition:opacity .25s}.muat div{height:24px;padding:4px;background:#12406f;clip-path:var(--k)}.muat div{overflow:hidden;position:relative}.muat b{display:block;height:16px;background:linear-gradient(#ffe27a 0 5px,#ffc928 5px 12px,#e39d14 12px);transform:translateX(-100%);transition:transform .35s steps(4)}.muat div:after{content:"";position:absolute;inset:4px;background:repeating-linear-gradient(90deg,#0000 0 calc(8.333% - 3px),#12406f calc(8.333% - 3px) 8.333%)}.muat p{margin:8px 0 0;font-size:16px;color:#12406f}
+#title .mulai,#title .kaki{opacity:0;pointer-events:none}#title .mulai{position:absolute;left:0;right:0;bottom:calc(max(5vh,24px) + 52px)}#title .kaki{position:absolute;left:0;right:0;bottom:max(3vh,12px)}#play{min-width:178px;height:66px;font-size:29px;padding:0 22px 6px;box-shadow:inset 0 -8px 0 #0000002b,inset 0 4px 0 #ffffff70}#pasang{min-height:46px;font-size:16px}
+.siap .langit b{opacity:0}.siap .langit i{opacity:0}.siap .langit i:nth-of-type(odd){translate:-90vw}.siap .langit i:nth-of-type(even){translate:90vw}.siap .panggung{transform:translateY(70vh) scale(.6);opacity:0}.siap .muat{opacity:0}.siap #title h1{transform:translateY(-8.500vh)}
+.siap #title .mulai{opacity:1;pointer-events:auto;animation:muncul .5s .45s cubic-bezier(.3,1.6,.5,1) backwards}.siap #title .kaki{opacity:1;pointer-events:auto;transition:opacity .3s .7s}@keyframes muncul{from{transform:scale(.4) translateY(40px);opacity:0}}
+.siap #play{animation:denyut 1.8s 1.4s ease-in-out infinite}@keyframes denyut{0%,70%,100%{transform:none}80%{transform:scale(1.06)}90%{transform:scale(.98)}}
+@media(max-height:560px){.panggung{margin-top:6vh}#title h1{padding-top:9vh}.siap #title h1{transform:translateY(-4vh)}}
+@media(prefers-reduced-motion:reduce){#title :is(h1 i,.apung,.oy,.apung s,.langit i,.mulai,#play){animation:none!important}#title *{transition-duration:.01s!important;transition-delay:0s!important}}
+/* ikon menu 3D */
+.mk{display:block;width:40px;height:40px;object-fit:contain;pointer-events:none}.dock .mk{margin-top:-1px}.dock button{align-content:center}.pojok .mk{width:36px;height:34px}
+@media(max-height:700px){.pojok .mk{width:31px;height:29px}}@media(max-width:350px){.dock .mk{width:38px;height:38px}}
+@media(max-width:350px){.dunia b{font-size:12px;letter-spacing:-.03em}}.kaki a{text-shadow:0 1px 0 #143a6e,0 0 6px #143a6e,0 0 3px #143a6e}
