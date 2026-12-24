@@ -16,7 +16,7 @@ async def utama():
         async def buka(g, i): await g.evaluate(f"game.go('taman',{i})"); await g.wait_for_timeout(1300); await g.evaluate("jln(.6)")
         SV = "{maju:48,bintang:900,punya:['none'],monok:[0,1,2,5,7,9,11,14],teman:2,mic:'tidak',lihatDunia:1}"
         c, g = await baru(SV); J = g.evaluate
-        await buka(g, 0); ok('tujuh pulau dalam satu dunia, tanpa tombol geser pulau', await J("D().pulau.length===7&&D().pulau.every(u=>u.buka)&&!document.querySelector('#nN')"))
+        await buka(g, 0); ok('delapan pulau dalam satu dunia, tanpa tombol geser pulau', await J("D().pulau.length===8&&D().pulau.every(u=>u.buka)&&!document.querySelector('#nN')"))
         # tiap jalur dua arah
         for a, t in ((0, 1), (1, 4), (4, 1), (1, 0), (0, 2), (2, 0), (0, 6), (6, 3), (3, 5), (5, 3), (3, 6), (6, 0)):
             r = await J(f"""(async()=>{{const q=D().kq,z=q.pl&&q.pl.no;let lompat=0,pr=null,bawah=0;const f=()=>{{const p=q.o.position.clone().add(q.pl?q.pl.pos:new THREE.Vector3());if(pr)lompat=Math.max(lompat,p.distanceTo(pr));pr=p}};game.g.pergi({t});const s=await jln(30,f,()=>q.pl&&q.pl.no==={t}&&!D().sedang);await jln(.5);const m=D().temanO;return [z,q.pl&&q.pl.no,+s.toFixed(1),+lompat.toFixed(2),m.pl&&m.pl.no,D().pulau.indexOf(D().pulau.find(u=>u.no===D().no)),D().pelancong.filter(k=>k===q||k===m).length]}})()""")
@@ -47,7 +47,7 @@ async def utama():
         await c.close()
         # pemain baru: hanya Taman dan Desa
         c, g = await baru("{maju:3,bintang:12,punya:['none'],monok:[0],teman:0,mic:'tidak'}"); J = g.evaluate; await buka(g, 0); ok('sapaan dunia baru sekali', await J("__s.includes('u_duniabaru')&&S.lihatDunia===1"))
-        ok('level 3: hanya Taman dan Desa', await J("D().pulau.filter(u=>u.buka).map(u=>u.no).join()") == '0,6'); await J("game.g.pergi(2)"); await g.wait_for_timeout(200); ok('pulau terkunci kasih tahu level', 'level 17' in await J("document.body.innerText.toLowerCase()") and await J("D().kq.pl.no") == 0)
+        ok('level 3: hanya Taman, Desa, dan Pulau Coba-Coba', await J("D().pulau.filter(u=>u.buka).map(u=>u.no).join()") == '0,6,7'); await J("game.g.pergi(2)"); await g.wait_for_timeout(200); ok('pulau terkunci kasih tahu level', 'level 17' in await J("document.body.innerText.toLowerCase()") and await J("D().kq.pl.no") == 0)
         await J("(async()=>{D().pusatT.set(-22,0,4);await jln(1.5);game.draw()})()"); await g.screenshot(path='/tmp/r3/kunci1.png'); await J("(async()=>{for(let i=0;i<12;i++)game.g.gulir(1);await jln(2);game.draw()})()"); await g.screenshot(path='/tmp/r3/kunci2.png')
         r = await J("(async()=>{game.g.pergi(6);await jln(12,0,()=>D().kq.pl&&D().kq.pl.no===6);return[D().kq.pl.no,S.desa]})()"); ok('ke Desa tetap bisa', r == [6, 1], r)
         await J("UI.ortu();0"); await g.wait_for_timeout(300); vr = re.search(r"versionName '([^']+)'", open(os.path.join(AKAR, 'android/app/build.gradle')).read())[1]; ok('nomor versi sama di web, Ortu, dan Android', await J("VERSI") == vr and f'Monoland versi {vr}' in await J("document.querySelector('#modal').innerText"), vr)
