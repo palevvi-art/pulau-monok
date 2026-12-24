@@ -351,7 +351,7 @@ function step(dt) { if (!G || paused) return; T += dt; stepTweens(dt); G.update(
 let ke = 0, hal = 1 / 60, jeda = false, ukur = { n: 0, t: 0, dulu: 0, kunci: false, lewat: 0 };
 function gambar() { const b = MUTU[mutu][1]; if (++ke % b === 0) R.shadowMap.needsUpdate = true; R.render(G.scene, G.cam); }
 function frame(ms) {
-  requestAnimationFrame(frame); if (TRS) { const d = Math.min(.05, Math.max(0, (ms - last) / 1000)); last = ms; A.tick(); TRS.umur = (TRS.umur || 0) + d; TRS.update(d, TRS.lama ? Math.min(1, TRS.umur / TRS.lama) : TRS.umur); gerakLangit(TRS.scene, TRS.umur); R.shadowMap.needsUpdate = true; R.render(TRS.scene, TRS.cam); return; }
+  requestAnimationFrame(frame); if (TRS) { const rw = (ms - last) / 1000, d = Math.min(.05, Math.max(0, rw)); last = ms; A.tick(); TRS.umur = (TRS.umur || 0) + d; TRS.update(d, TRS.lama ? Math.min(1, TRS.umur / TRS.lama) : TRS.umur); gerakLangit(TRS.scene, TRS.umur); if (++ke % MUTU[mutu][1] === 0) R.shadowMap.needsUpdate = true; R.render(TRS.scene, TRS.cam); if (TRS.jenis === 'pembuka') pantau(rw); /* HP lambat: ketajaman turun sejak layar pertama */ return; }
   if (manual) return; const raw = (ms - last) / 1000; last = ms; A.tick(); if (!G) return;
   if (paused) { if (!jeda) { jeda = true; gambar(); } return; } jeda = false; // papan terbuka: dunia diam, HP istirahat
   // langkah waktu dihaluskan supaya gerak tetap rata walau satu-dua frame telat
