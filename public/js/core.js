@@ -18,7 +18,7 @@ const sopankan = p => { if (p && KataLarang.cek(p.nama)) { let n = 'Teman', i = 
 const AKU = () => PROFIL.list.find(p => p.id === PROFIL.aktif) || null, kunciS = (id = PROFIL.aktif) => id ? KEY + '-' + id : KEY, simpanProfil = () => { try { localStorage.setItem('monok-profil', JSON.stringify(PROFIL)); } catch (e) { } };
 const TEMA = [{ id: 'kebun', nama: 'Kebun', bio: 0, sun: '#c5ea6b', baju: 0x57b947 }, { id: 'laut', nama: 'Laut', bio: 1, sun: '#7fe3ee', baju: 0x1a8fd1 }, { id: 'angkasa', nama: 'Angkasa', bio: 2, sun: '#cdbcff', baju: 0x7a5bd6 }, { id: 'rimba', nama: 'Rimba dino', bio: 3, sun: '#ffc05c', baju: 0xe8742c }, { id: 'awan', nama: 'Negeri awan', bio: 4, sun: '#ffbfd9', baju: 0xe85a8c }, { id: 'robot', nama: 'Kota robot', bio: 5, sun: '#86efb9', baju: 0x2a9d8f }];
 const tema = () => { const p = AKU(); return p ? TEMA.find(t => t.id === p.tema) || null : null; }, bioKe = w => (w + (tema() ? tema().bio : 0)) % 6, pakaiTema = () => { const t = tema(); document.documentElement.style.setProperty('--sun', t ? t.sun : '#ffc928'); const g = t && t.id === 'angkasa'; Object.assign(BIO[2], g ? { nama: 'Planet Kristal', air: 0x1c1550 } : { nama: 'Gua Kristal', air: 0x2fd6d6 }); };
-const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], pakai: {}, kebun: [], bt: {}, pulau: 0, stat: {}, kotak: {}, musik: true, suara: true, tenang: false, maju: 1, nilai: {}, monok: [], teman: null, hari: {}, mic: null, lanjut: 0, xp: {}, kilau: [], telur: 0, telurKe: 0, gambar: [], tumbuh: null, menang: 0, makan: {}, batas: 0, bonus: 0, main: { h: '', dtk: 0 }, stiker: [], hafal: {}, tamu: '' }), S = AWAL();
+const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], pakai: {}, rumah: {}, hias: {}, di: 0, kebun: [], bt: {}, pulau: 0, stat: {}, kotak: {}, musik: true, suara: true, tenang: false, maju: 1, nilai: {}, monok: [], teman: null, hari: {}, mic: null, lanjut: 0, xp: {}, kilau: [], telur: 0, telurKe: 0, gambar: [], tumbuh: null, menang: 0, makan: {}, batas: 0, bonus: 0, main: { h: '', dtk: 0 }, stiker: [], hafal: {}, tamu: '' }), S = AWAL();
 // simpanan rusak? pakai cadangan terakhir yang masih terbaca
 function muatS() {
   const k = kunciS(), baca = q => { try { const d = JSON.parse(localStorage.getItem(q) || 'null'); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } }, d = baca(k) || baca(k + '-cad');
@@ -308,15 +308,15 @@ async function go(name, arg) {
 const ray = new THREE.Raycaster(), nd = new THREE.Vector2();
 const cast = (x, y) => { nd.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(nd, G.cam); return ray; };
 const PT = { on: false, gerak: 0, cubit: 0 }, JARI = new Map(); // jari yang sedang menempel di dunia 3D
-const renggang = () => { const [a, b] = [...JARI.values()]; return Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+const sudutJari = () => { const [a, b] = [...JARI.values()]; return Math.atan2(b[1] - a[1], b[0] - a[0]); }, renggang = () => { const [a, b] = [...JARI.values()]; return Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])); };
 canvas.addEventListener('pointerdown', e => {
   if (!G || busy || paused) return; if (e.isPrimary) JARI.clear(); JARI.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
-  if (G.cubit && JARI.size === 2) { if (PT.on) { PT.on = false; G.batal && G.batal(); } PT.cubit = renggang(); G.cubit(1, true); return; } if (PT.cubit) return;
+  if (G.cubit && JARI.size === 2) { if (PT.on) { PT.on = false; G.batal && G.batal(); } PT.cubit = renggang(); PT.sudut = sudutJari(); G.cubit(1, true); return; } if (PT.cubit) return;
   if (PT.on && performance.now() - PT.gerak < 250) return; // jari pertama sedang menarik sesuatu. Kalau cuma menempel (jempol yang memegang HP), jari baru yang dipakai
   PT.on = true; PT.x = e.clientX; PT.y = e.clientY; PT.id = e.pointerId; PT.gerak = 0; G.down && G.down(e.clientX, e.clientY);
 });
 canvas.addEventListener('pointermove', e => {
-  if (JARI.has(e.pointerId)) JARI.set(e.pointerId, [e.clientX, e.clientY]); if (PT.cubit) { if (JARI.size > 1 && G && G.cubit) G.cubit(renggang() / PT.cubit); return; }
+  if (JARI.has(e.pointerId)) JARI.set(e.pointerId, [e.clientX, e.clientY]); if (PT.cubit) { if (JARI.size > 1 && G && G.cubit) { let p = sudutJari() - PT.sudut; if (p > Math.PI) p -= 6.2832; else if (p < -Math.PI) p += 6.2832; G.cubit(renggang() / PT.cubit, false, p); } return; }
   if (!PT.on || e.pointerId !== PT.id || !G) return; if (Math.hypot(e.clientX - PT.x, e.clientY - PT.y) > 8) PT.gerak = performance.now(); (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).concat(e).forEach(q => G.move && G.move(q.clientX, q.clientY));
 });
 const up = e => { JARI.delete(e.pointerId); if (PT.cubit) { if (!JARI.size) PT.cubit = 0; return; } if (!PT.on || e.pointerId !== PT.id) return; PT.on = false; G && G.up && G.up(e.clientX, e.clientY, e.clientX - PT.x, e.clientY - PT.y); };

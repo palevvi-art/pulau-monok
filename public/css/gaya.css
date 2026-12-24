@@ -136,3 +136,9 @@ body:not(.main) #modal{z-index:8}
 @media(max-height:700px){.cermin img{width:104px;height:104px}.cermin .besar{min-height:44px}.cermin>div{gap:3px}}
 .kamus b .hj{font-size:inherit!important;line-height:inherit!important}.kamus:not(.tiga3) b{font-size:38px}.kamus.tiga3 b{font-size:42px}.toko .grid .kunci img{filter:none!important;opacity:1!important}
 @media(max-height:560px){#card:has(.bawahnav){top:calc(72px + var(--at))}}
+
+/* taman: satu dunia, peta kecil di pojok */
+.namapulau{position:fixed;left:0;right:0;top:calc(70px + var(--at));display:flex;justify-content:center;z-index:3;pointer-events:none}.namapulau b{background:var(--ink);color:#fff;font:400 15px/1 Bungee;padding:9px 16px 11px;clip-path:var(--k)}.namapulau.kunci b{background:#5d6f84}.pita.bawahnav{margin-top:40px}
+.petamini{position:fixed;left:8px;bottom:calc(12px + env(safe-area-inset-bottom));width:118px;height:126px;background:#2f8fdcd9;clip-path:var(--k);box-shadow:inset 0 0 0 3px #ffffff90;z-index:3;padding:4px}.petamini svg{width:100%;height:100%}.petamini g{cursor:pointer}#pmL,#pmO{pointer-events:none}
+.kaca button{width:52px;height:52px;display:grid;place-items:center}.kaca svg{width:28px}.rumahc img{width:140px;height:140px}.cat{width:64px;height:52px;display:block;margin:8px 0 6px;clip-path:var(--k);box-shadow:inset 0 -6px 0 #0000001f}
+@media(max-height:700px){.rumahc img{width:116px;height:116px}.petamini{width:106px;height:114px}}
