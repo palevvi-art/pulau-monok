@@ -50,7 +50,7 @@ Proyeknya ada di folder `android`. Berkas gamenya diambil langsung dari `public`
 
 1. Di Android Studio, buka folder `android` (bukan folder induknya), lalu tunggu sinkronisasi selesai.
 2. Sambungkan HP dengan USB debugging menyala, lalu tekan Run. Untuk APK tes: menu Build, Build APK(s).
-3. Untuk Play Store: naikkan `versionCode` di `android/app/build.gradle`, lalu menu Build, Generate Signed App Bundle. Simpan berkas kunci dan sandinya di tempat aman, jangan dimasukkan ke repo ini.
+3. Untuk Play Store: naikkan `versionCode` di `android/app/build.gradle`. Kalau nomor versinya ganti, samakan `versionName` di situ dengan `VERSI` di `public/js/core.js`. Setelah itu buka menu Build, Generate Signed App Bundle. Simpan berkas kunci dan sandinya di tempat aman, jangan dimasukkan ke repo ini.
 
 ## Kamus kata terlarang
 

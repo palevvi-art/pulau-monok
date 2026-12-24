@@ -1,5 +1,5 @@
 """Putaran keempat: taman jadi satu dunia, penyeberangan, Desa Mono."""
-import asyncio, os, sys
+import asyncio, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from main import *
 async def utama():
@@ -50,6 +50,7 @@ async def utama():
         ok('level 3: hanya Taman dan Desa', await J("D().pulau.filter(u=>u.buka).map(u=>u.no).join()") == '0,6'); await J("game.g.pergi(2)"); await g.wait_for_timeout(200); ok('pulau terkunci kasih tahu level', 'level 17' in await J("document.body.innerText.toLowerCase()") and await J("D().kq.pl.no") == 0)
         await J("(async()=>{D().pusatT.set(-22,0,4);await jln(1.5);game.draw()})()"); await g.screenshot(path='/tmp/r3/kunci1.png'); await J("(async()=>{for(let i=0;i<12;i++)game.g.gulir(1);await jln(2);game.draw()})()"); await g.screenshot(path='/tmp/r3/kunci2.png')
         r = await J("(async()=>{game.g.pergi(6);await jln(12,0,()=>D().kq.pl&&D().kq.pl.no===6);return[D().kq.pl.no,S.desa]})()"); ok('ke Desa tetap bisa', r == [6, 1], r)
+        await J("UI.ortu();0"); await g.wait_for_timeout(300); vr = re.search(r"versionName '([^']+)'", open(os.path.join(AKAR, 'android/app/build.gradle')).read())[1]; ok('nomor versi sama di web, Ortu, dan Android', await J("VERSI") == vr and f'Monoland versi {vr}' in await J("document.querySelector('#modal').innerText"), vr)
         ok('tidak ada galat', not galat, galat[:3]); await b.close()
     print('\nGAGAL' if gagal else '\nSEMUA OK', gagal); sys.exit(bool(gagal))
 asyncio.run(utama())
