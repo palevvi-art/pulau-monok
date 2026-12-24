@@ -31,25 +31,25 @@ const CERITA = [["e1",1,"Raka punya kucing. Kucing itu suka tidur di sofa.","Di 
   ["h8",2,"Sekarang bulan Ramadan. Keluarga Hadi bangun sebelum Subuh untuk makan sahur.","Kapan mereka makan sahur?",["sebelum Subuh","sesudah Magrib","siang hari"]]].map(([id, lv, t, q, op]) => ({ id, lv, t, q, op }));
 
 /* ---------- hijaiyah ---------- */
-const HIJ = { alif: 'ا', ba: 'ب', ta: 'ت', tsa: 'ث', jim: 'ج', ha: 'ح', kho: 'خ', dal: 'د', dza: 'ذ', ro: 'ر', zay: 'ز', sin: 'س', syin: 'ش', shod: 'ص', dhod: 'ض', tho: 'ط', dhzo: 'ظ', ain: 'ع', ghoin: 'غ', fa: 'ف', qof: 'ق', kaf: 'ك', lam: 'ل', mim: 'م', nun: 'ن', waw: 'و', hah: 'ه', ya: 'ي' };
-const HL = Object.keys(HIJ), HRK = { a: '\u064E', i: '\u0650', u: '\u064F' };
+const HIJ = { alif: 'ا', ba: 'ب', ta: 'ت', tsa: 'ث', jim: 'ج', ha: 'ح', kho: 'خ', dal: 'د', dza: 'ذ', ro: 'ر', zay: 'ز', sin: 'س', syin: 'ش', shod: 'ص', dhod: 'ض', tho: 'ط', dhzo: 'ظ', ain: 'ع', ghoin: 'غ', fa: 'ف', qof: 'ق', kaf: 'ك', lam: 'ل', mim: 'م', nun: 'ن', waw: 'و', hah: 'ه', ya: 'ي', lamalif: 'لا', hamzah: 'ء' };
+const HL = Object.keys(HIJ).slice(0, 28), HRK = { a: '\u064E', i: '\u0650', u: '\u064F' };
 const HB = { b: 'ب', t: 'ت', j: 'ج', d: 'د', s: 'س', k: 'ك', l: 'ل', m: 'م', n: 'ن' }; // harakat: huruf yang bunyinya sama dengan bunyi Indonesia
 const hij = k => ({ k: 'q_' + k, t: HIJ[k], s: 'ngaji ' + k });
 // tulisan bacaan, muncul setelah anak mengucapkannya
-const BACAAN = { alif: 'Alif', ba: 'Ba', ta: 'Ta', tsa: 'Tsa', jim: 'Jim', ha: 'Ha', kho: 'Kho', dal: 'Dal', dza: 'Dzal', ro: 'Ro', zay: 'Zai', sin: 'Sin', syin: 'Syin', shod: 'Shod', dhod: 'Dhod', tho: 'Tho', dhzo: 'Zho', ain: 'Ain', ghoin: 'Ghoin', fa: 'Fa', qof: 'Qof', kaf: 'Kaf', lam: 'Lam', mim: 'Mim', nun: 'Nun', waw: 'Wau', hah: 'Ha bulat', ya: 'Ya' };
+const BACAAN = { alif: 'Alif', ba: 'Ba', ta: 'Ta', tsa: 'Tsa', jim: 'Jim', ha: 'Ha', kho: 'Kho', dal: 'Dal', dza: 'Dzal', ro: 'Ro', zay: 'Zai', sin: 'Sin', syin: 'Syin', shod: 'Shod', dhod: 'Dhod', tho: 'Tho', dhzo: 'Zho', ain: 'Ain', ghoin: 'Ghoin', fa: 'Fa', qof: 'Qof', kaf: 'Kaf', lam: 'Lam', mim: 'Mim', nun: 'Nun', waw: 'Wau', hah: 'Ha bulat', ya: 'Ya', lamalif: 'Lam alif', hamzah: 'Hamzah' };
 const bacaan = q => { const k = q.s.replace('ngaji ', ''); return q.k.startsWith('q_') ? BACAAN[k] : k[0].toUpperCase() + k.slice(1); };
 const harakat = Object.keys(HB).flatMap(c => ['a', 'i', 'u'].map(v => ({ k: 's_' + c + v, t: HB[c] + HRK[v], s: 'ngaji ' + c + v, u: 'u_harakat' })));
 // lanjutan: bacaan panjang (mad), tanwin, dan huruf bersambung
 const MADH = { a: 'ا', i: 'ي', u: 'و' }, TNW = { a: '\u064B', i: '\u064D', u: '\u064C' }, HBV = Object.keys(HB).flatMap(c => ['a', 'i', 'u'].map(v => [c, v]));
 const mad = HBV.map(([c, v]) => ({ k: 'a_' + c + v + v, t: HB[c] + HRK[v] + MADH[v], s: 'ngaji ' + c + v + v, u: 'u_sambung' })), tanwin = HBV.map(([c, v]) => ({ k: 'a_' + c + v + 'n', t: v === 'a' ? HB[c] + TNW.a + 'ا' : HB[c] + TNW[v], s: 'ngaji ' + c + v + 'n', u: 'u_sambung' }));
-const sambung = [["kataba","كَتَبَ"],["jalasa","جَلَسَ"],["sajada","سَجَدَ"],["labisa","لَبِسَ"],["sakana","سَكَنَ"],["kasaba","كَسَبَ"],["badala","بَدَلَ"],["masaka","مَسَكَ"],["malaka","مَلَكَ"]].map(([k, t]) => ({ k: 'a_' + k, t, s: 'ngaji ' + k, u: 'u_sambung' }));
+const sambung = [["kataba","كَتَبَ"],["jalasa","جَلَسَ"],["sajada","سَجَدَ"],["labisa","لَبِسَ"],["sakana","سَكَنَ"],["kasaba","كَسَبَ"],["badala","بَدَلَ"],["masaka","مَسَكَ"],["malaka","مَلَكَ"],["kutiba","كُتِبَ",1],["kutubu","كُتُبُ",1],["subulu","سُبُلُ",1],["mudunu","مُدُنُ",1],["sukiba","سُكِبَ",1],["kamula","كَمُلَ",1],["lubisa","لُبِسَ",1],["kusiba","كُسِبَ",1],["sunanu","سُنَنُ",1]].map(([k, t, dm]) => ({ dm, k: 'a_' + k, t, s: 'ngaji ' + k, u: 'u_sambung' }));
 const labelNgaji = k => ([...mad, ...tanwin, ...sambung].find(q => q.s === 'ngaji ' + k) || {}).t || HIJ[k] || (HB[k[0]] || '') + (HRK[k[1]] || '');
 // huruf per dunia: 7 huruf baru tiap dunia, dunia ke-5 harakat
 function hurufDunia(w) {
   if (w >= 9) return { baru: [...mad, ...tanwin, ...sambung], semua: [...mad, ...tanwin, ...sambung] }; if (w === 8) return { baru: sambung, semua: sambung };
   if (w >= 6) { const a = w === 6 ? mad : tanwin; return { baru: a, semua: [...a, ...harakat] }; }
   if (w >= 4) return { baru: w === 4 ? harakat.slice(0, 12) : harakat, semua: w === 4 ? harakat : [...harakat, ...HL.map(hij)] };
-  return { baru: HL.slice(w * 7, w * 7 + 7).map(hij), semua: HL.slice(0, w * 7 + 7).map(hij) };
+  const X = w === 3 ? ['lamalif', 'hamzah'] : []; return { baru: [...HL.slice(w * 7, w * 7 + 7), ...X].map(hij), semua: [...HL.slice(0, w * 7 + 7), ...X].map(hij) };
 }
 const kataDunia = w => w < 2 ? kataT(1) : w === 2 ? kataT(1, 2) : w === 3 ? kataT(2) : w < 10 ? kataT(...[[3], [4], [3, 4], [5], [4, 5], [5, 6]][w - 4]) : kataT(4, 5, 6);
 const TULIS_ARAB = [['alif', 'ba', 'ta', 'tsa'], ['alif', 'ba', 'ta', 'tsa'], ['dal', 'dza', 'ro', 'zay'], ['jim', 'ha', 'kho', 'nun'], ['lam', 'nun', 'jim', 'ba']];

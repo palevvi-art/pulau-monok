@@ -15,17 +15,19 @@ const TOPI = [
   { id: 'astro', nama: 'Helm tambang', harga: 260, f: v => { v.rb(-6, -1, -6, 12, 4, 12, 0xffb01f); v.box(-6, -1, 5, 12, 1, 3, 0xf39a0b).box(-2, 1, 6, 4, 3, 1, 0xdfe8ef).box(-1, 1, 7, 2, 2, 1, 0xfff6c0 + NYALA); } }
 ];
 
-function Oyen() {
-  const O = 0xf79a3e, C = 0xfff1dc, D = 0xd9742a, s = .1, g = grp(), b = grp(); g.add(b);
-  const body = vm('kk-b', s, v => { v.rb(-4, 3, -3, 8, 8, 6, O); v.box(-2, 4, 3, 4, 5, 1, C).box(-4, 10, -3, 8, 1, 6, 0x159a8c).box(1, 6, 3, 2, 5, 1, 0x159a8c).box(1, 6, 4, 2, 2, 1, 0x0f7d72); });
-  const head = grp(); head.position.set(0, 1.55, 0);
-  head.add(vm('kk-h', s, v => { v.sym = true; v.rb(0, -5, -5, 7, 10, 10, O); v.box(3, 5, -2, 4, 1, 3, O).box(4, 6, -2, 3, 1, 3, O).box(5, 7, -2, 2, 1, 2, O).box(4, 5, 1, 2, 1, 1, 0xffb7a8).box(5, 6, 1, 1, 1, 1, 0xffb7a8).box(0, -4, 5, 3, 3, 1, C).box(0, -2, 6, 1, 1, 1, 0xe8637a).box(4, -3, 5, 2, 1, 1, PK).box(0, 5, -3, 1, 1, 5, D).box(2, 5, -3, 1, 1, 3, D); }));
-  const mt = vm('kk-m', s, v => { v.sym = true; mata(v, 3, -1, 5); }); head.add(mt);
-  const limb = (x, y, z, h) => { const p = grp(vm('kk-l' + h, s, v => { v.box(-1, -h, -1, 3, h, 3, O).box(-1, -h - 1, -1, 3, 2, 4, C); })); p.position.set(x, y, z); return p; };
-  const aL = limb(-.55, 1, 0, 4), aR = limb(.45, 1, 0, 4), lL = limb(-.25, .45, 0, 3), lR = limb(.2, .45, 0, 3);
-  const tail = grp(vm('kk-t', s, v => { v.box(-1, 0, -4, 2, 2, 4, O).box(-1, 2, -5, 2, 4, 2, O).box(-1, 6, -5, 2, 2, 2, C); })); tail.position.set(0, .4, -.3);
-  const hat = grp(); hat.position.set(0, .5, 0); head.add(hat); b.add(body, head, aL, aR, lL, lR, tail);
-  const k = { g, mode: 'idle', t: rnd(9), blink: 2, setHat(id) { hat.clear(); const t = TOPI.find(x => x.id === id); if (t && t.id !== 'none') hat.add(vm('topi-' + t.id, s, t.f)); },
+function Oyen(g0) { // g0 = gaya yang dicoba di toko; tanpa itu memakai baju yang sedang dipakai
+  const s = .1, g = grp(), b = grp(); g.add(b); const body = grp(), head = grp(), isiK = grp(), mt = grp(), hat = grp(), ekor = grp(), pg = grp(); head.position.set(0, 1.55, 0); hat.position.set(0, .5, 0); pg.position.set(0, .72, -.42); head.add(isiK, mt, hat);
+  mt.add(vm('kk-m', s, v => { v.sym = true; mata(v, 3, -1, 5); })); const limb = (x, y) => { const p = grp(); p.position.set(x, y, 0); return p; };
+  const aL = limb(-.55, 1), aR = limb(.45, 1), lL = limb(-.25, .45), lR = limb(.2, .45), tail = grp(ekor), pegang = grp(); pegang.position.set(.12, -.44, .12); pegang.rotation.set(.25, 0, -.62); tail.position.set(0, .4, -.3); b.add(body, head, aL, aR, lL, lR, tail, pg);
+  const dandan = (y = gaya()) => {
+    const w = barang('bulu', y.bulu), B = barang('baju', y.baju), { O, C, D } = w, u = w.id, j = B.id; for (const o of [body, isiK, hat, ekor, pg, pegang, aL, aR, lL, lR]) o.clear();
+    body.add(vm('kk-b' + u + j, s, v => { v.rb(-4, 3, -3, 8, 8, 6, O); v.box(-2, 4, 3, 4, 5, 1, C); if (B.f) B.f(v); else v.box(-4, 10, -3, 8, 1, 6, 0x159a8c).box(1, 6, 3, 2, 5, 1, 0x159a8c).box(1, 6, 4, 2, 2, 1, 0x0f7d72); }));
+    isiK.add(vm('kk-h' + u, s, v => { v.sym = true; v.rb(0, -5, -5, 7, 10, 10, O); v.box(3, 5, -2, 4, 1, 3, O).box(4, 6, -2, 3, 1, 3, O).box(5, 7, -2, 2, 1, 2, O).box(4, 5, 1, 2, 1, 1, 0xffb7a8).box(5, 6, 1, 1, 1, 1, 0xffb7a8).box(0, -4, 5, 3, 3, 1, C).box(0, -2, 6, 1, 1, 1, 0xe8637a).box(4, -3, 5, 2, 1, 1, PK).box(0, 5, -3, 1, 1, 5, D).box(2, 5, -3, 1, 1, 3, D); }));
+    const kaki_ = (h, kain, ujung) => vm('kk-l' + h + u + (kain || 0) + '.' + (ujung || 0), s, v => { v.box(-1, -h, -1, 3, h, 3, kain || O).box(-1, -h - 1, -1, 3, 2, 4, ujung || C); }); for (const o of [aL, aR]) o.add(kaki_(4, B.lengan, B.sarung)); for (const o of [lL, lR]) o.add(kaki_(3, B.kaki, B.sepatu)); aR.add(pegang);
+    ekor.add(vm('kk-t' + u, s, v => { v.box(-1, 0, -4, 2, 2, 4, O).box(-1, 2, -5, 2, 4, 2, O).box(-1, 6, -5, 2, 2, 2, C); })); const t = barang('topi', y.topi), P_ = barang('punggung', y.punggung), H_ = barang('tangan', y.tangan);
+    if (t.id !== 'none') hat.add(vm('topi-' + t.id, s, t.f)); if (P_.f) pg.add(vm('pg-' + P_.id, s, P_.f)); if (H_.f) pegang.add(vm('tg-' + H_.id, s, H_.f));
+  };
+  const k = { g, mode: 'idle', t: rnd(9), blink: 2, dandan,
     squash(v = .75) { tween(.35, e => { const y = v + (1 - v) * e, x = 1 / Math.sqrt(Math.max(.2, y)); b.scale.set(x, y, x); }, E.back); },
     update(dt, sp = 1) {
       k.t += dt * sp; const t = k.t, m = k.mode, f = 14 * dt; const S4 = (o, a, v) => { o.rotation[a] += (v - o.rotation[a]) * Math.min(1, f); };
@@ -36,7 +38,7 @@ function Oyen() {
       else { const w = Math.sin(t * 2.2); S4(aL, 'x', w * .1); S4(aR, 'x', -w * .1); S4(aL, 'z', -.08); S4(aR, 'z', .08); S4(lL, 'x', 0); S4(lR, 'x', 0); b.position.y = (w + 1) * .018; S4(b, 'x', 0); S4(head, 'z', Math.sin(t * .9) * .07); S4(head, 'x', 0); }
       tail.rotation.y = Math.sin(t * 3) * .4; k.blink -= dt; mt.scale.y = k.blink < .12 ? .15 : 1; if (k.blink < 0) k.blink = rnd(1.6, 4.5);
     } };
-  k.setHat(S.topi); return k;
+  dandan(g0); return k;
 }
 
 /* ---------- 20 Mono: monster kecil terinspirasi buah, hewan, dan alam Nusantara ---------- */

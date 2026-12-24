@@ -18,7 +18,7 @@ const sopankan = p => { if (p && KataLarang.cek(p.nama)) { let n = 'Teman', i = 
 const AKU = () => PROFIL.list.find(p => p.id === PROFIL.aktif) || null, kunciS = (id = PROFIL.aktif) => id ? KEY + '-' + id : KEY, simpanProfil = () => { try { localStorage.setItem('monok-profil', JSON.stringify(PROFIL)); } catch (e) { } };
 const TEMA = [{ id: 'kebun', nama: 'Kebun', bio: 0, sun: '#c5ea6b', baju: 0x57b947 }, { id: 'laut', nama: 'Laut', bio: 1, sun: '#7fe3ee', baju: 0x1a8fd1 }, { id: 'angkasa', nama: 'Angkasa', bio: 2, sun: '#cdbcff', baju: 0x7a5bd6 }, { id: 'rimba', nama: 'Rimba dino', bio: 3, sun: '#ffc05c', baju: 0xe8742c }, { id: 'awan', nama: 'Negeri awan', bio: 4, sun: '#ffbfd9', baju: 0xe85a8c }, { id: 'robot', nama: 'Kota robot', bio: 5, sun: '#86efb9', baju: 0x2a9d8f }];
 const tema = () => { const p = AKU(); return p ? TEMA.find(t => t.id === p.tema) || null : null; }, bioKe = w => (w + (tema() ? tema().bio : 0)) % 6, pakaiTema = () => { const t = tema(); document.documentElement.style.setProperty('--sun', t ? t.sun : '#ffc928'); const g = t && t.id === 'angkasa'; Object.assign(BIO[2], g ? { nama: 'Planet Kristal', air: 0x1c1550 } : { nama: 'Gua Kristal', air: 0x2fd6d6 }); };
-const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], stat: {}, kotak: {}, musik: true, suara: true, tenang: false, maju: 1, nilai: {}, monok: [], teman: null, hari: {}, mic: null, lanjut: 0, xp: {}, kilau: [], telur: 0, telurKe: 0, gambar: [], tumbuh: null, menang: 0, makan: {}, batas: 0, bonus: 0, main: { h: '', dtk: 0 }, stiker: [], hafal: {}, tamu: '' }), S = AWAL();
+const AWAL = () => ({ v: 2, bintang: 0, topi: 'none', punya: ['none'], pakai: {}, kebun: [], bt: {}, pulau: 0, stat: {}, kotak: {}, musik: true, suara: true, tenang: false, maju: 1, nilai: {}, monok: [], teman: null, hari: {}, mic: null, lanjut: 0, xp: {}, kilau: [], telur: 0, telurKe: 0, gambar: [], tumbuh: null, menang: 0, makan: {}, batas: 0, bonus: 0, main: { h: '', dtk: 0 }, stiker: [], hafal: {}, tamu: '' }), S = AWAL();
 // simpanan rusak? pakai cadangan terakhir yang masih terbaca
 function muatS() {
   const k = kunciS(), baca = q => { try { const d = JSON.parse(localStorage.getItem(q) || 'null'); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } }, d = baca(k) || baca(k + '-cad');
@@ -295,7 +295,7 @@ const SC = {}; // diisi peta, baca, nulis, ngaji, ucap, tanding, telur, taman, s
 const acakAman = (a, t = s => s) => { let o = a; for (let i = 0; i < 40; i++) { o = shuffle(a); if (!KataLarang.cek(o.map(t).join(''))) break; } return o; };
 let terakhir = ['peta']; // adegan yang sedang dimainkan, dipakai tombol Ulangi dari awal
 async function go(name, arg) {
-  if (busy) return; if (!SC[name]) { name = 'peta'; arg = undefined; } terakhir = [name, arg]; busy = true; const w = $('#wipe'); w.className = 'on'; A.whoosh();
+  if (busy) return; if (!SC[name] || (waktuHabis() && document.body.classList.contains('main') && !['peta', 'tumbuh', 'telur'].includes(name))) { name = 'peta'; arg = undefined; } /* waktu main habis: hanya bisa ke peta */ terakhir = [name, arg]; busy = true; const w = $('#wipe'); w.className = 'on'; A.whoosh();
   await new Promise(r => setTimeout(r, G ? 430 : 30));
   const old = G; A.id++; FX.list = []; FX.m = null; if (old) { old.scene.traverse(o => { if (o.geometry && o.geometry.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); old.exit && old.exit(); }
   bend.value = 0; $('#hud').innerHTML = ''; $('#modal').hidden = true; paused = false; document.body.dataset.s = name;
@@ -347,7 +347,7 @@ function frame(ms) {
   // langkah waktu dihaluskan supaya gerak tetap rata walau satu-dua frame telat
   hal = raw > .1 ? 1 / 60 : hal + (Math.min(.05, raw) - hal) * .35; step(hal); if (!G) return; gambar(); pantau(raw); if (document.body.classList.contains('main')) catatWaktu(Math.min(raw, 1));
 }
-let dtk = 0; function catatWaktu(d) { if ((dtk += d) < 5) return; const h = hariIni(); if (S.main.h !== h) { S.main = { h, dtk: 0 }; S.bonus = 0; } S.main.dtk += dtk; dtk = 0; save(); }
+let dtk = 0; function catatWaktu(d) { if ((dtk += d) < 5) return; const h = hariIni(); if (S.main.h !== h) { S.main = { h, dtk: 0 }; S.bonus = 0; } S.main.dtk += dtk; dtk = 0; save(); if (terakhir[0] === 'taman' && waktuHabis() && !busy) { UI.toast('Waktu mainnya habis'); go('peta'); } }
 const waktuHabis = () => S.batas > 0 && S.main.h === hariIni() && S.main.dtk >= (S.batas + (S.bonus || 0)) * 60;
 function pantau(raw) { // nilai tengah tiap 90 frame, jadi tersendat sesaat tidak dianggap HP lemot
   if (LOW || ukur.kunci) return; if (raw > .25 || busy) { ukur.d = []; ukur.lewat = 40; return; } if (ukur.lewat > 0) { ukur.lewat--; return; }
@@ -358,10 +358,10 @@ function pantau(raw) { // nilai tengah tiap 90 frame, jadi tersendat sesaat tida
 }
 // gambar kecil dari model 3D, untuk kartu di layar
 const _th = {};
-function thumb(k, model) {
+function thumb(k, model, besar = 448) {
   if (_th[k]) return _th[k]; const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .1, 50), o = model(); const b = new THREE.Box3().setFromObject(o), m = b.getCenter(V(0, 0, 0)), r = b.getSize(V(0, 0, 0)).length() / 2;
   s.add(o, new THREE.HemisphereLight(0xffffff, 0xcfe3ff, 2)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(3, 6, 5); s.add(l); c.position.copy(m).add(V(.9, .75, 1.7).normalize().multiplyScalar(r * 4.1)); c.lookAt(m);
   // digambar di pojok kanvas yang sama tanpa mengubah ukurannya, supaya layar tidak berkedip atau kosong
-  const bb = bend.value, TJ = 448, P = Math.min(TJ, canvas.width, canvas.height), q = P / DPR; bend.value = 0; R.setViewport(0, 0, q, q); R.setScissor(0, 0, q, q); R.setScissorTest(true); R.setClearColor(0, 0); R.clear(); R.render(s, c); const cv = document.createElement('canvas'); cv.width = cv.height = P; cv.getContext('2d').drawImage(canvas, 0, canvas.height - P, P, P, 0, 0, P, P);
+  const bb = bend.value, TJ = besar, P = Math.min(TJ, canvas.width, canvas.height), q = P / DPR; bend.value = 0; R.setViewport(0, 0, q, q); R.setScissor(0, 0, q, q); R.setScissorTest(true); R.setClearColor(0, 0); R.clear(); R.render(s, c); const cv = document.createElement('canvas'); cv.width = cv.height = P; cv.getContext('2d').drawImage(canvas, 0, canvas.height - P, P, P, 0, 0, P, P);
   bend.value = bb; R.setScissorTest(false); R.setViewport(0, 0, W, H); if (G) R.render(G.scene, G.cam); return _th[k] = cv.toDataURL();
 }
