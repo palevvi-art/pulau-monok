@@ -16,8 +16,8 @@ const TOPI = [
 ];
 
 function Oyen(g0) { // g0 = gaya yang dicoba di toko; tanpa itu memakai baju yang sedang dipakai
-  const s = .1, g = grp(), b = grp(); g.add(b); const body = grp(), head = grp(), isiK = grp(), mt = grp(), hat = grp(), ekor = grp(), pg = grp(); head.position.set(0, 1.55, 0); hat.position.set(0, .5, 0); pg.position.set(0, .72, -.42); head.add(isiK, mt, hat);
-  mt.add(vm('kk-m', s, v => { v.sym = true; mata(v, 3, -1, 5); })); const limb = (x, y) => { const p = grp(); p.position.set(x, y, 0); return p; };
+  const s = .1, g = grp(), b = grp(); g.add(b); const body = grp(), head = grp(), isiK = grp(), mt = grp(), hat = grp(), ekor = grp(), pg = grp(); head.position.set(.009, 1.558, .009); hat.position.set(0, .5, 0); pg.position.set(0, .72, -.42); head.add(isiK, mt, hat);
+  mt.add(vm('kk-m', s, v => { v.sym = true; mata(v, 3, -1, 5); })); const limb = (x, y) => { const p = grp(); p.position.set(x, y, -.004); p.scale.setScalar(.95); /* sedikit lebih kecil dari badannya, supaya permukaannya tidak pernah sama rata */ return p; };
   const aL = limb(-.55, 1), aR = limb(.45, 1), lL = limb(-.25, .45), lR = limb(.2, .45), tail = grp(ekor), pegang = grp(); pegang.position.set(.12, -.44, .12); pegang.rotation.set(.25, 0, -.62); tail.position.set(0, .4, -.3); b.add(body, head, aL, aR, lL, lR, tail, pg);
   const dandan = (y = gaya()) => {
     const w = barang('bulu', y.bulu), B = barang('baju', y.baju), { O, C, D } = w, u = w.id, j = B.id; for (const o of [body, isiK, hat, ekor, pg, pegang, aL, aR, lL, lR]) o.clear();

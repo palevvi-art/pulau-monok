@@ -67,6 +67,8 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
   vec2 ts = vec2( 1.0 ) / shadowMapSize, uv = shadowCoord.xy * shadowMapSize - 0.5, f = fract( uv ); uv = ( floor( uv ) + 0.5 ) * ts;
   shadow = mix( mix( texture2DCompare( shadowMap, uv, shadowCoord.z ), texture2DCompare( shadowMap, uv + vec2( ts.x, 0.0 ), shadowCoord.z ), f.x ), mix( texture2DCompare( shadowMap, uv + vec2( 0.0, ts.y ), shadowCoord.z ), texture2DCompare( shadowMap, uv + ts, shadowCoord.z ), f.x ), f.y );
 $2`);
+// bayangan hanya jatuh ke permukaan yang menghadap ke atas. Di dinding balok yang hampir searah cahaya, peta bayangan jadi gerigi yang merayap saat bendanya bergerak
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap/, 'directLight.visible && receiveShadow && dot( normal, viewMatrix[ 1 ].xyz ) > 0.5 ) ? getShadow( directionalShadowMap');
 const R = new THREE.WebGLRenderer({ canvas, antialias: !LOW, alpha: true, powerPreference: 'high-performance' });
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
 /* tingkat kualitas: [resolusi paling tinggi, bayangan tiap berapa frame]. Selalu mulai dari ketajaman penuh layar. Turun hanya kalau terbukti menolong,
@@ -301,7 +303,7 @@ let busy = false, paused = false;
 let teksLama = null; const contohTeks = () => { const o = mesh(geo('p1', () => new THREE.PlaneGeometry(1, 1)), bendy(new THREE.MeshBasicMaterial({ map: textTex('a'), transparent: true, depthWrite: false, fog: false })), 0, -50, 0, false), l = teksLama; teksLama = o.material; if (l) setTimeout(() => l.dispose(), 3000); return o; }; // bahan baru tiap adegan, karena jumlah lampunya berbeda
 // contoh tiap jenis bahan: tembus pandang, menyala, dan tulisan. Merakitnya bisa membekukan layar sampai satu detik di Windows, jadi dilakukan di balik tirai
 const bahanUmum = () => [kotak(.1, .1, .1, M(0xffffff, { transparent: true, opacity: .5 }), 0, -50, 0), kotak(.1, .1, .1, M(0xffffff), 0, -50, 0), kotak(.1, .1, .1, KACA, 0, -50, 0), vm('contohnyala', .1, v => v.box(0, 0, 0, 1, 1, 1, 0xffffff + NYALA)), contohTeks()], KACA = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55 });
-const VERSI = '1.4.1'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
+const VERSI = '1.4.2'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
 const SC = {}; // diisi peta, baca, nulis, ngaji, ucap, tanding, telur, taman, studio
 // acak urutan suku kata sampai deretannya tidak terbaca sebagai kata kasar
 const acakAman = (a, t = s => s) => { let o = a; for (let i = 0; i < 40; i++) { o = shuffle(a); if (!KataLarang.cek(o.map(t).join(''))) break; } return o; };
