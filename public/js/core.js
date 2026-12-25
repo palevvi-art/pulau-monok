@@ -70,13 +70,16 @@ $2`);
 // bayangan hanya jatuh ke permukaan yang menghadap ke atas. Di dinding balok yang hampir searah cahaya, peta bayangan jadi gerigi yang merayap saat bendanya bergerak
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap/, 'directLight.visible && receiveShadow && dot( normal, viewMatrix[ 1 ].xyz ) > 0.5 ) ? getShadow( directionalShadowMap');
 const R = new THREE.WebGLRenderer({ canvas, antialias: !LOW, alpha: true, powerPreference: 'high-performance' });
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
-/* tingkat kualitas: [resolusi paling tinggi, bayangan tiap berapa frame]. Selalu mulai dari ketajaman penuh layar. Turun hanya kalau terbukti menolong,
-   dan di HP tidak pernah di bawah 2x supaya tetap tajam. Diingat per HP (bukan per pemain), lalu dicoba naik lagi besoknya. */
-const SENTUH = matchMedia('(pointer: coarse)').matches, MUTU = SENTUH ? [[3, 1], [2.5, 2], [2, 3]] : [[2, 1], [1.5, 2], [1, 3]]; let DPR = 1;
+R.debug.checkShaderErrors = false; /* pemeriksaan ini memaksa HP menunggu kartu grafis tiap ada bahan baru */ R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
+/* tingkat kualitas: [ketajaman paling tinggi, bayangan tiap berapa frame, batas juta titik]. Lancar didahulukan: HP dengan kartu grafis lemah mulai dari tingkat yang sanggup,
+   yang lain mulai tajam lalu turun kalau terbukti menolong. Tulisan dan tombol tidak ikut turun, selalu setajam layarnya. Diingat per HP, lalu dicoba naik lagi besoknya. */
+const SENTUH = matchMedia('(pointer: coarse)').matches, MUTU = SENTUH ? [[3, 1, 3.6], [2.5, 2, 2.2], [2, 3, 1.5], [1.6, 4, .95]] : [[2, 1, 6], [1.5, 2, 2.6], [1, 3, 1.4]]; let DPR = 1;
 const ingatHD = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem('monok-hd') || 'null'); localStorage.setItem('monok-hd', JSON.stringify([v, hariIni()])); } catch (e) { } return null; };
-let mutu = LOW ? 2 : (q => Array.isArray(q) && Number.isInteger(q[0]) ? clamp(q[0] - (q[1] === hariIni() ? 0 : 1), 0, MUTU.length - 1) : 0)(ingatHD());
-const resolusi = m => { const asli = devicePixelRatio || 1, d = Math.min(SENTUH ? asli : Math.max(asli, 1.5), MUTU[m][0]); return Math.min(d, Math.sqrt(6e6 / (innerWidth * innerHeight))); }; // batas 6 juta titik untuk tablet besar
+const GPU = (() => { try { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch (e) { return ''; } })();
+const kelasGPU = (n, ram = 8) => /Mali-[T4]|Mali-G(31|51)\b|Adreno \(TM\) [1-5]\d\d\b|PowerVR|Vivante|Tegra/i.test(n) || ram <= 2 ? 2 : /Mali-G(52|57)\b|Adreno \(TM\) 6[01]\d\b/i.test(n) || ram <= 3 ? 1 : 0;
+const KELAS = SENTUH ? kelasGPU(GPU, navigator.deviceMemory || 8) : 0;
+let mutu = LOW ? 2 : Math.max(KELAS, (q => Array.isArray(q) && Number.isInteger(q[0]) ? clamp(q[0] - (q[1] === hariIni() ? 0 : 1), 0, MUTU.length - 1) : 0)(ingatHD()));
+const resolusi = m => { const asli = devicePixelRatio || 1, d = Math.min(SENTUH ? asli : Math.max(asli, 1.5), MUTU[m][0]); return Math.min(d, Math.sqrt(MUTU[m][2] * 1e6 / (innerWidth * innerHeight))); };
 const pasangMutu = () => { DPR = LOW ? 1 : resolusi(mutu); }; pasangMutu();
 let W = 1, H = 1, G = null; // G = game/adegan yang sedang jalan
 // ukuran layar tempat game digambar. innerWidth ikut berubah kalau halamannya sedang dizoom, badan halaman tidak
@@ -85,7 +88,7 @@ let TRS = null, LAMBAT = false;
 // HP lambat: ketajaman turun sejak layar pertama. HP yang sangat lambat: pulau pembukanya diam, dan layar pindah cukup awan tanpa adegan 3D
 function ringankan(raw) {
   pantau(raw); if (busy || document.hidden || raw > 3 || !document.body.classList.contains('siap')) return; const n = TRS.berat = raw > .085 ? (TRS.berat || 0) + 1 : Math.max(0, (TRS.berat || 0) - 2);
-  if (n === 5 && mutu < MUTU.length - 1) { mutu = MUTU.length - 1; pasangMutu(); size(); } if (n >= 14) { LAMBAT = true; TRS.diam = !TRS.turun; }
+  if ((n === 5 || n === 10) && mutu < MUTU.length - 1) { mutu = n === 5 ? Math.max(mutu, MUTU.length - 2) : MUTU.length - 1; pasangMutu(); size(); } if (n >= 14) { LAMBAT = true; TRS.diam = !TRS.turun; }
 }
 const bagianL = () => TRS ? 1 : G && G.area ? G.area() : 1; // TRS = pembuka atau layar pindah yang sedang tampil (lintas.js)
 function size() {
@@ -140,32 +143,42 @@ class Vox {
   // kotak dengan rusuk dipotong; dalam mode sym sisi x=0 tidak dipotong karena menyambung ke cerminannya
   rb(x, y, z, w, h, d, c) { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) for (let k = 0; k < d; k++) { const e = ((i === 0 && !(this.sym && x === 0)) || i === w - 1) + (j === 0 || j === h - 1) + (k === 0 || k === d - 1); if (e < 2) this.set(x + i, y + j, z + k, c); } return this; }
   ell(cx, cy, cz, rx, ry, rz, c, f) { for (let x = Math.floor(cx - rx); x <= cx + rx; x++) for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let z = Math.floor(cz - rz); z <= cz + rz; z++) if (((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 + ((z + .5 - cz) / rz) ** 2 <= 1 && (!f || f(x, y, z))) this.set(x, y, z, c); return this; }
-  geos(s, tanah) { // tanah: sisi bawah dan sisi belakang jauh tidak pernah terlihat, jadi tidak dibuat
-    // isi kisi disalin dulu ke larik rapat (bertepi kosong) supaya mencari tetangga cukup sekali baca memori
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; if (!this.m.size) return [null, null];
-    for (const k of this.m.keys()) { const x = k % 512, y = Math.floor(k / 512) % 512, z = Math.floor(k / 262144); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
-    const sx = x1 - x0 + 3, sy = y1 - y0 + 3, O = new Uint8Array(sx * sy * (z1 - z0 + 3)), D = [1, sx, sx * sy], ke = k => k % 512 - x0 + 1 + (Math.floor(k / 512) % 512 - y0 + 1) * D[1] + (Math.floor(k / 262144) - z0 + 1) * D[2]; for (const k of this.m.keys()) O[ke(k)] = 1;
-    const nf = [0, 0]; for (const [k, c] of this.m) { const o = ke(k), g = c >= NYALA ? 1 : 0; nf[g] += 6 - O[o + 1] - O[o - 1] - O[o + D[1]] - (tanah ? 1 : O[o - D[1]]) - O[o + D[2]] - O[o - D[2]]; }
-    const out = nf.map(n => n ? { P: new Float32Array(n * 12), N: new Float32Array(n * 12), C: new Float32Array(n * 12), I: n * 4 > 65535 ? new Uint32Array(n * 6) : new Uint16Array(n * 6), f: 0 } : null), W = new Map(), DU = [0, 1, 1, 0], DV = [0, 0, 1, 1], ao = [0, 0, 0, 0], p = [0, 0, 0];
-    for (const [key, c0] of this.m) {
-      const o0 = ke(key), x = key % 512 - 256, y = Math.floor(key / 512) % 512 - 256, z = Math.floor(key / 262144) - 256, g = c0 >= NYALA ? 1 : 0, T = out[g]; let w = W.get(c0); if (!w) { _c.set(c0 & 0xffffff); W.set(c0, w = [_c.r, _c.g, _c.b]); } const n = g ? 1 : 1 + (((x * 73 ^ y * 151 ^ z * 283) & 7) - 3.5) * .011;
+  // halus = tiap balok dipecah 8, lalu rusuk dan sudut luarnya ditumpulkan. Bagian yang cuma setebal satu balok dibiarkan utuh
+  geos(s, tanah, halus) { // tanah: sisi bawah tidak pernah terlihat, jadi tidak dibuat
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, i = 0; const n = this.m.size; if (!n) return [null, null]; const A = new Int16Array(n * 3), K = new Int32Array(n);
+    for (const [k, c] of this.m) { const x = k % 512, y = Math.floor(k / 512) % 512, z = Math.floor(k / 262144); A[i * 3] = x; A[i * 3 + 1] = y; A[i * 3 + 2] = z; K[i++] = c; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    // isi kisi di larik rapat (bertepi kosong) supaya mencari tetangga cukup sekali baca memori
+    let sx = x1 - x0 + 3, sy = y1 - y0 + 3, O = new Uint8Array(sx * sy * (z1 - z0 + 3)), D = [1, sx, sx * sy], C = new Int32Array(n), G_ = K; for (i = 0; i < n; i++) O[C[i] = A[i * 3] - x0 + 1 + (A[i * 3 + 1] - y0 + 1) * D[1] + (A[i * 3 + 2] - z0 + 1) * D[2]] = 1;
+    let asal = null; if (halus) {
+      const P = O, d = D, mx = (x1 - x0 + 1) * 2 + 2, my = (y1 - y0 + 1) * 2 + 2; O = new Uint8Array(mx * my * ((z1 - z0 + 1) * 2 + 2)); D = [1, mx, mx * my]; const L = new Int32Array(n * 8), F = new Int32Array(n * 8); let m = 0;
+      for (i = 0; i < n; i++) { const o = C[i], bx = (A[i * 3] - x0) * 2 + 1, by = (A[i * 3 + 1] - y0) * 2 + 1, bz = (A[i * 3 + 2] - z0) * 2 + 1, px = P[o + d[0]], nx = P[o - d[0]], py = P[o + d[1]], ny = P[o - d[1]], pz = P[o + d[2]], nz = P[o - d[2]];
+        for (let q = 0; q < 8; q++) { const a = q & 1, b = q >> 1 & 1, c = q >> 2; if ((a ? !px && nx : !nx && px) + (b ? !py && ny : !ny && py) + (c ? !pz && nz : !nz && pz) > 1) continue; const j = bx + a + (by + b) * mx + (bz + c) * D[2]; O[j] = 1; L[m] = j; F[m++] = i; } }
+      C = L.subarray(0, m); asal = F; s /= 2;
+    }
+    const N_ = C.length, nf = [0, 0], X0 = halus ? (x0 - 256) * 2 - 1 : x0 - 257, Y0 = halus ? (y0 - 256) * 2 - 1 : y0 - 257, Z0 = halus ? (z0 - 256) * 2 - 1 : z0 - 257; for (i = 0; i < N_; i++) { const o = C[i]; nf[K[asal ? asal[i] : i] >= NYALA ? 1 : 0] += 6 - O[o + 1] - O[o - 1] - O[o + D[1]] - (tanah ? 1 : O[o - D[1]]) - O[o + D[2]] - O[o - D[2]]; }
+    const out = nf.map(n => n ? { P: new Float32Array(n * 12), N: new Int8Array(n * 16), C: new Uint16Array(n * 16), I: n * 4 > 65535 ? new Uint32Array(n * 6) : new Uint16Array(n * 6), f: 0 } : null), W = new Map(), DU = [0, 1, 1, 0], DV = [0, 0, 1, 1], ao = [0, 0, 0, 0], p = [0, 0, 0], ac = halus ? .018 * .4 : .011;
+    for (i = 0; i < N_; i++) {
+      const o0 = C[i], v0 = asal ? asal[i] : i, c0 = K[v0], x = o0 % D[1] + X0, y = Math.floor(o0 / D[1]) % (D[2] / D[1]) + Y0, z = Math.floor(o0 / D[2]) + Z0, g = c0 >= NYALA ? 1 : 0, T = out[g]; let w = W.get(c0); if (!w) { _c.set(c0 & 0xffffff); W.set(c0, w = [_c.r, _c.g, _c.b]); } const n = g ? 1 : 1 + ((((A[v0 * 3] - 256) * 73 ^ (A[v0 * 3 + 1] - 256) * 151 ^ (A[v0 * 3 + 2] - 256) * 283) & 7) - 3.5) * ac;
       for (let f = 0; f < 6; f++) {
-        const a = f >> 1, sg = f & 1 ? -1 : 1, of = o0 + sg * D[a]; if (O[of] || (tanah && f === 3)) continue; const u = (a + 1) % 3, v = (a + 2) % 3, b = T.f * 4; let q = T.f * 12;
-        for (let e = 0; e < 4; e++, q += 3) {
-          const du = DU[e], dv = DV[e], A1 = du ? D[u] : -D[u], B1 = dv ? D[v] : -D[v]; p[0] = x; p[1] = y; p[2] = z; p[a] += sg > 0 ? 1 : 0; p[u] += du; p[v] += dv; T.P[q] = p[0] * s; T.P[q + 1] = p[1] * s; T.P[q + 2] = p[2] * s; T.N[q + a] = sg;
-          const s1 = O[of + A1], s2 = O[of + B1], o = s1 && s2 ? 3 : s1 + s2 + O[of + A1 + B1], l = (g ? 1 : 1 - o * .15) * n; ao[e] = o; T.C[q] = w[0] * l; T.C[q + 1] = w[1] * l; T.C[q + 2] = w[2] * l;
+        const a = f >> 1, sg = f & 1 ? -1 : 1, of = o0 + sg * D[a]; if (O[of] || (tanah && f === 3)) continue; const u = (a + 1) % 3, v = (a + 2) % 3, b = T.f * 4; let q = T.f * 12, h = T.f * 16;
+        for (let e = 0; e < 4; e++, q += 3, h += 4) {
+          const du = DU[e], dv = DV[e], A1 = du ? D[u] : -D[u], B1 = dv ? D[v] : -D[v]; p[0] = x; p[1] = y; p[2] = z; p[a] += sg > 0 ? 1 : 0; p[u] += du; p[v] += dv; T.P[q] = p[0] * s; T.P[q + 1] = p[1] * s; T.P[q + 2] = p[2] * s; T.N[h + a] = sg * 127;
+          const s1 = O[of + A1], s2 = O[of + B1], o = s1 && s2 ? 3 : s1 + s2 + O[of + A1 + B1], l = (g ? 1 : 1 - o * .15) * n * 60000; ao[e] = o; T.C[h] = Math.min(65535, w[0] * l); T.C[h + 1] = Math.min(65535, w[1] * l); T.C[h + 2] = Math.min(65535, w[2] * l); T.C[h + 3] = 65535;
         }
         const t = ao[0] + ao[2] > ao[1] + ao[3] ? [1, 2, 3, 1, 3, 0] : [0, 1, 2, 0, 2, 3], r = T.f * 6; for (let e = 0; e < 6; e++) T.I[r + e] = b + t[sg < 0 ? 5 - e : e]; T.f++;
       }
     }
-    return out.map(T => { if (!T) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(T.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(T.N, 3)); g.setAttribute('color', new THREE.BufferAttribute(T.C, 3)); g.setIndex(new THREE.BufferAttribute(T.I, 1)); return g; });
+    return out.map(T => { if (!T) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(T.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(T.N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(T.C, 4, true)); g.setIndex(new THREE.BufferAttribute(T.I, 1)); return g; });
   }
 }
-const VM = bendy(new THREE.MeshLambertMaterial({ vertexColors: true })), VG = bendy(new THREE.MeshBasicMaterial({ vertexColors: true }));
+const TERANG = new THREE.Color().setScalar(65535 / 60000); // warna balok disimpan 16 bit dengan ruang untuk selisih terang antar balok
+const VM = bendy(new THREE.MeshLambertMaterial({ vertexColors: true, color: TERANG })), VG = bendy(new THREE.MeshBasicMaterial({ vertexColors: true, color: TERANG }));
 const _v = {};
+// balok halus untuk tokoh, tanaman, dan benda; HP lemah memakai bentuk biasa supaya tetap lancar
+let HALUS = KELAS < 2 && mutu < 2; /* ditetapkan sekali di awal supaya gayanya tidak campur */ const haluskan = (v, k) => HALUS && !LAMBAT && v.m.size < 9000 && !k.startsWith('pulau'); // tanah pulau tetap balok besar, kalau dipecah jadi ramai garis
 // vm(nama, ukuran balok, penggambar): model tersimpan supaya tidak dibuat ulang
 function vm(key, s, fn, sh = true) {
-  const g = _v[key] || (_v[key] = (() => { const v = new Vox(); fn(v); return v.geos(s); })()), o = new THREE.Group();
+  const g = _v[key] || (_v[key] = (() => { const v = new Vox(); fn(v); return v.geos(s, false, haluskan(v, key)); })()), o = new THREE.Group();
   g.forEach((q, i) => { if (q) { const m = new THREE.Mesh(q, i ? VG : VM); m.castShadow = sh && !i; m.receiveShadow = sh && !i; o.add(m); } }); return o;
 }
 function voxOwn(v, s, sh = false) { const o = new THREE.Group(); o.userData.lantai = true; v.geos(s, true).forEach((q, i) => { if (q) { q.userData.own = true; const m = new THREE.Mesh(q, i ? VG : VM); m.castShadow = sh && !i; m.receiveShadow = !i; o.add(m); } }); return o; }
@@ -210,7 +223,7 @@ function sky(top, mid, bot) {
 }
 function sun(sc, col, i, x, y, z, span, hs, hg, hi) {
   const l = new THREE.DirectionalLight(col, i); l.position.set(x, y, z); l.castShadow = true;
-  l.shadow.mapSize.set(LOW ? 512 : 1024, LOW ? 512 : 1024); const c = l.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 80; l.shadow.bias = -.0008; l.shadow.normalBias = .04;
+  const up = LOW || KELAS > 1 ? 512 : 1024; l.shadow.mapSize.set(up, up); const c = l.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 80; l.shadow.bias = -.0008; l.shadow.normalBias = .04;
   sc.add(l, l.target, new THREE.HemisphereLight(hs, hg, hi)); return l;
 }
 
@@ -255,8 +268,19 @@ const A = {
       const bus = v => { const g = c.createGain(); g.gain.value = v; g.connect(k); return g; }; this.sfx = bus(.75); this.vo = bus(1.25); this.mus = bus(S.musik ? .3 : 0);
       this.data = this.data || muatSuara(); this.buf = []; const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; let hemat = c; try { hemat = new OC(1, 1, 24000); } catch (e) { } // rekaman suara cukup 24 kHz: memori separuhnya
       const buka = (b, x) => new Promise((ya, tidak) => { const q = x.decodeAudioData(b, ya, tidak); if (q && q.catch) q.catch(() => { }); });
-      this.siap = this.data.map((d, i) => d.then(b => b ? buka(b, i !== 2 ? hemat : c) : null).then(b => { this.buf[i] = b; }).catch(() => { })); this.ready = Promise.all([this.siap[0], this.siap[2]]); this.ready.then(() => { if (this.song) this.music(this.song); });
+      // efek suara dibongkar utuh; rekaman ucapan disimpan padat, lalu dibongkar per ucapan saat dipakai (klip). Membongkar 13 menit rekaman sekaligus membuat tablet lama macet di awal
+      this.bongkar = b => buka(b, hemat); const isi = (i, p) => p.then(b => b && i === 2 ? buka(b, c) : b).then(b => { this.buf[i] = b; }).catch(() => { }), sela = ms => new Promise(r => setTimeout(r, ms)); this.siap = []; this.siap[0] = isi(0, this.data[0]()); this.siap[2] = isi(2, this.data[2]()); this.ready = Promise.all([this.siap[0], this.siap[2]]);
+      this.siap[1] = isi(1, this.ready.then(() => sela(2500)).then(this.data[1])); this.siap[3] = isi(3, this.siap[1].then(() => sela(2500)).then(this.data[3])); this.ready.then(() => { if (this.song) this.music(this.song); });
     } catch (e) { this.ctx = null; }
+  },
+  // satu ucapan -> {b, t0}: potongan mp3 (satu bingkai = 576 contoh, panjang bitanya ikut mutu rekaman) dibongkar sendiri. t0 = letak awal ucapannya di potongan itu
+  klips: new Map(), klip(n) {
+    const i = SUARA_A[n] ? 0 : SUARA_B[n] ? 1 : SUARA_C[n] ? 3 : -1; if (i < 0 || !this.siap) return Promise.resolve(null); const m = this.klips; if (m.has(n)) { const q = m.get(n); m.delete(n); m.set(n, q); return q; }
+    const s = [SUARA_A, SUARA_B, null, SUARA_C][i][n], p = (async () => {
+      if (!this.buf[i]) { if (!this.cepat) this.cepat = {}; await (this.cepat[i] = this.cepat[i] || this.data[i]().then(b => { if (b && !this.buf[i]) this.buf[i] = b; })); } const B = this.buf[i]; if (!B) return null;
+      const u = new Uint8Array(B); let o = B.awalMp3; if (o === undefined) { o = u[0] === 73 && u[1] === 68 ? 10 + (u[6] << 21 | u[7] << 14 | u[8] << 7 | u[9]) : 0; while (o < u.length - 4 && !(u[o] === 255 && (u[o + 1] & 224) === 224)) o++; const t = String.fromCharCode(...u.subarray(o, o + 60)); B.bk = 3 * [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160][u[o + 2] >> 4]; if (/Xing|Info/.test(t)) o += B.bk; B.awalMp3 = o; }
+      const a = Math.max(0, Math.floor((s[0] * 24000 + 1105) / 576) - 4), z = Math.ceil(((s[0] + s[1] + .08) * 24000 + 1105) / 576) + 3, b = await this.bongkar(B.slice(o + a * B.bk, Math.min(B.byteLength, o + z * B.bk))); return { b, t0: s[0] - (a * 576 - 1105) / 24000, d: s[1] };
+    })().catch(() => null); m.set(n, p); p.then(q => { if (!q) m.delete(n); }); if (m.size > 90) m.delete(m.keys().next().value); return p;
   },
   // iPhone: suara tetap keluar walau tombol senyap aktif; saat merekam, mikrofon perlu mode lain
   mode(m) { try { if (navigator.audioSession) navigator.audioSession.type = m; } catch (e) { } },
@@ -272,16 +296,17 @@ const A = {
     if (this.ready) await this.ready; if (!this.buf || !S.suara) { await wait(.5 * k.length); return; }
     for (const n of k) {
       if (me !== this.id) return; if (typeof n === 'number') { await new Promise(r => setTimeout(r, n * 1000)); continue; }
-      const i = SUARA_A[n] ? 0 : SUARA_B[n] ? 1 : SUARA_C[n] ? 3 : -1; if (i < 0) continue; if (!this.buf[i]) await this.siap[i]; if (me !== this.id) return; if (!this.buf[i]) continue; const s = [SUARA_A, SUARA_B, null, SUARA_C][i][n]; const b = this.ctx.createBufferSource(); b.buffer = this.buf[i]; b.connect(this.vo); this.cur = b;
-      this.redup(.1, .08); b.start(0, Math.max(0, s[0] - .01), s[1] + .06); await new Promise(r => setTimeout(r, s[1] * 1000 + 50)); this.redup(.3, .5);
+      const q = await this.klip(n); if (me !== this.id) return; if (!q) continue; const b = this.ctx.createBufferSource(); b.buffer = q.b; b.connect(this.vo); this.cur = b; const lagi = k[k.indexOf(n) + 1]; if (typeof lagi === 'string') this.klip(lagi);
+      this.redup(.1, .08); b.start(0, Math.max(0, q.t0 - .01), q.d + .06); await new Promise(r => setTimeout(r, q.d * 1000 + 50)); this.redup(.3, .5);
     } if (me === this.id) this.cur = null;
   },
   bisu: false, redup(v, t) { if (S.musik && !this.bisu) this.mus.gain.setTargetAtTime(v, this.ctx.currentTime, t); },
   // suara Mono: ocehan pendek dengan nada khas tiap Mono, tidak memotong suara Oyen
-  oceh(id, m) { const q = 'k_' + (m === undefined ? Math.floor(rnd(10)) : m), s = SUARA_A[q]; if (!this.buf || !this.buf[0] || !S.suara || !s) return; const h = typeof id === 'number' ? id : [...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0) & 255, 7), b = this.ctx.createBufferSource(), g = this.ctx.createGain(); b.buffer = this.buf[0]; b.playbackRate.value = .86 + (h * 7 % 11) / 11 * .5 + rnd(-.03, .03); g.gain.value = .8; b.connect(g); g.connect(this.vo); b.start(0, s[0], s[1]); },
+  latar(n, v, r = 1) { if (!this.buf || !S.suara) return; this.klip(n).then(q => { if (!q || !S.suara) return; const b = this.ctx.createBufferSource(), g = this.ctx.createGain(); b.buffer = q.b; b.playbackRate.value = r; g.gain.value = v; b.connect(g); g.connect(this.vo); b.start(0, Math.max(0, q.t0), q.d); }); },
+  oceh(id, m) { const h = typeof id === 'number' ? id : [...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0) & 255, 7); this.latar('k_' + (m === undefined ? Math.floor(rnd(10)) : m), .8, .86 + (h * 7 % 11) / 11 * .5 + rnd(-.03, .03)); },
   coin(n = 0) { this.nada('koin', PENTA[n % 11] - 5, .6); }, ok() { this.s('benar', { acak: 0 }); getar(12); }, no() { this.s('salah', { acak: 0, v: .8 }); getar(18); },
   hop() { this.s('lompat', { v: .7 }); }, land() { this.s('mendarat', { v: .8 }); }, tap() { this.s('ketuk'); }, whoosh() { this.s('desir'); }, tut() { this.s('tut', { acak: 0 }); }, chug() { this.s('chug', { acak: .12 }); }, win() { this.s('menang', { acak: 0 }); this.sorak(.5); getar([15, 40, 25]); },
-  sorak(d = 0) { setTimeout(() => { const s = SUARA_A.k_sorak; if (!this.buf || !this.buf[0] || !S.suara) return; const b = this.ctx.createBufferSource(), g = this.ctx.createGain(); g.gain.value = .5; b.buffer = this.buf[0]; b.connect(g); g.connect(this.vo); b.start(0, s[0], s[1]); }, d * 1000); },
+  sorak(d = 0) { setTimeout(() => this.latar('k_sorak', .5), d * 1000); },
   langkah() { this.s('langkah' + Math.floor(rnd(4)), { acak: .12 }); },
   // lagu berputar mulus; berganti dengan pudar silang
   song: null,
@@ -291,8 +316,9 @@ const A = {
   },
   tick() { if (this.ctx) { const m = document.hidden || !S.musik; if (m !== this.sepi) { this.sepi = m; this.mus.gain.setTargetAtTime(m ? 0 : .3, this.ctx.currentTime, .1); } } }
 };
-const muatSuara = () => ['suara-a', 'suara-b', 'sfx', 'suara-c'].map(f => fetch('audio/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
-try { A.data = muatSuara(); } catch (e) { }
+// dimuat bertahap: ucapan dasar dan efek dulu, kata dan cerita menyusul saat anak sudah main
+const muatSuara = () => ['suara-a', 'suara-b', 'sfx', 'suara-c'].map(f => { let p; return () => p || (p = fetch('audio/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null).then(b => { if (!b) p = null; return b; })); });
+try { A.data = muatSuara(); A.data[0](); A.data[2](); } catch (e) { }
 /* ---------- guncangan kamera ---------- */
 const pakaiTenang = () => document.body.classList.toggle('tenang', !!S.tenang);
 let gempa = 0; const tenang = () => !!S.tenang || KURANGI.matches, KURANGI = matchMedia('(prefers-reduced-motion:reduce)'), guncang = (v = .25) => { if (!tenang()) gempa = Math.max(gempa, v * .25); getar(Math.round(v * 40)); };
@@ -303,7 +329,7 @@ let busy = false, paused = false;
 let teksLama = null; const contohTeks = () => { const o = mesh(geo('p1', () => new THREE.PlaneGeometry(1, 1)), bendy(new THREE.MeshBasicMaterial({ map: textTex('a'), transparent: true, depthWrite: false, fog: false })), 0, -50, 0, false), l = teksLama; teksLama = o.material; if (l) setTimeout(() => l.dispose(), 3000); return o; }; // bahan baru tiap adegan, karena jumlah lampunya berbeda
 // contoh tiap jenis bahan: tembus pandang, menyala, dan tulisan. Merakitnya bisa membekukan layar sampai satu detik di Windows, jadi dilakukan di balik tirai
 const bahanUmum = () => [kotak(.1, .1, .1, M(0xffffff, { transparent: true, opacity: .5 }), 0, -50, 0), kotak(.1, .1, .1, M(0xffffff), 0, -50, 0), kotak(.1, .1, .1, KACA, 0, -50, 0), vm('contohnyala', .1, v => v.box(0, 0, 0, 1, 1, 1, 0xffffff + NYALA)), contohTeks()], KACA = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55 });
-const VERSI = '1.4.2'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
+const VERSI = '1.5'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
 const SC = {}; // diisi peta, baca, nulis, ngaji, ucap, tanding, telur, taman, studio
 // acak urutan suku kata sampai deretannya tidak terbaca sebagai kata kasar
 const acakAman = (a, t = s => s) => { let o = a; for (let i = 0; i < 40; i++) { o = shuffle(a); if (!KataLarang.cek(o.map(t).join(''))) break; } return o; };
@@ -378,7 +404,7 @@ function pantau(raw) { // nilai tengah tiap 90 frame, jadi tersendat sesaat tida
   const d = ukur.d || (ukur.d = []); d.push(raw); if (d.length < 90) return; const r = d.sort((a, b) => a - b)[45]; ukur.d = [];
   const pasang = m => { mutu = m; pasangMutu(); size(); ukur.lewat = 40; };
   if (ukur.dulu) { const tolong = r < ukur.dulu * .9; if (tolong) { ingatHD(mutu); ukur.dulu = 0; } else { ukur.kunci = true; return pasang(ukur.asal); } } // tidak menolong (layar memang 30 fps atau mode hemat baterai): kembalikan yang tajam
-  if (r > 1 / 45 && mutu < MUTU.length - 1) { const asal = mutu; let m = mutu + 1; while (m < MUTU.length && resolusi(m) >= DPR) m++; if (m >= MUTU.length) { ukur.kunci = true; return; } ukur.dulu = r; ukur.asal = asal; pasang(m); }
+  if (r > 1 / 45 && mutu < MUTU.length - 1) { const asal = mutu; let m = mutu + 1; while (m < MUTU.length && resolusi(m) >= DPR * .93) m++; if (m >= MUTU.length) { ukur.kunci = true; return; } ukur.dulu = r; ukur.asal = asal; pasang(m); }
 }
 // gambar kecil dari model 3D, untuk kartu di layar
 const _th = {};
