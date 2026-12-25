@@ -175,10 +175,10 @@ const TERANG = new THREE.Color().setScalar(65535 / 60000); // warna balok disimp
 const VM = bendy(new THREE.MeshLambertMaterial({ vertexColors: true, color: TERANG })), VG = bendy(new THREE.MeshBasicMaterial({ vertexColors: true, color: TERANG }));
 const _v = {};
 // balok halus untuk tokoh, tanaman, dan benda; HP lemah memakai bentuk biasa supaya tetap lancar
-let HALUS = KELAS < 2 && mutu < 2; /* ditetapkan sekali di awal supaya gayanya tidak campur */ const haluskan = (v, k) => HALUS && !LAMBAT && v.m.size < 9000 && !k.startsWith('pulau'); // tanah pulau tetap balok besar, kalau dipecah jadi ramai garis
+let HALUS = KELAS < 2 && mutu < 2; /* ditetapkan sekali di awal supaya gayanya tidak campur */ const bolehHalus = k => HALUS && !LAMBAT && !/^(pulau|kavling|petak|alascoba|ubin|gunduk)/.test(k) && (terakhir[0] !== 'taman' || /^(kk|monok|gg|topi|pg|tg)/.test(k)); /* Taman isinya paling banyak: di sana hanya tokohnya yang halus */ // tanah pulau tetap balok besar, kalau dipecah jadi ramai garis
 // vm(nama, ukuran balok, penggambar): model tersimpan supaya tidak dibuat ulang
 function vm(key, s, fn, sh = true) {
-  const g = _v[key] || (_v[key] = (() => { const v = new Vox(); fn(v); return v.geos(s, false, haluskan(v, key)); })()), o = new THREE.Group();
+  const hl = bolehHalus(key), kv = hl ? key : key + '~', g = _v[kv] || (_v[kv] = (() => { const v = new Vox(); fn(v); return v.geos(s, false, hl && v.m.size < 9000); })()), o = new THREE.Group();
   g.forEach((q, i) => { if (q) { const m = new THREE.Mesh(q, i ? VG : VM); m.castShadow = sh && !i; m.receiveShadow = sh && !i; o.add(m); } }); return o;
 }
 function voxOwn(v, s, sh = false) { const o = new THREE.Group(); o.userData.lantai = true; v.geos(s, true).forEach((q, i) => { if (q) { q.userData.own = true; const m = new THREE.Mesh(q, i ? VG : VM); m.castShadow = sh && !i; m.receiveShadow = !i; o.add(m); } }); return o; }
