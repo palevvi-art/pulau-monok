@@ -22,7 +22,7 @@ SC.hitung = arg => {
   const suruh = () => { const u = { suap: ['u_mau', ...ucapAngka(q.n), 'c_buah'], berapa: ['u_berapa'], tambah: [...ucapAngka(q.a), 'c_tambah', ...ucapAngka(q.b), .15, 'u_jumlah'], kurang: [...ucapAngka(q.a), 'c_kurangi', ...ucapAngka(q.b), .15, 'u_sisa'], kali: [...ucapAngka(q.a), 'c_kali', ...ucapAngka(q.b), .15, 'u_jumlah'] }[q.j]; A.say(...u); };
   const suapkan = async o => { o.ada = false; const a = o.g.position.clone(); A.whoosh(); await tween(.38, e => { o.g.position.lerpVectors(a, mulutB, e); o.g.position.y += Math.sin(e * Math.PI) * 1.5; o.g.scale.setScalar(1 - e * .35); }, E.lin); o.g.removeFromParent(); A.s('kunyah'); tween(.3, e => { B.b.scale.y = 1 - Math.sin(e * 3.14) * .06; }); };
   async function ronde() {
-    if (i >= Q.length) return tamat(); q = Q[i]; first = true; makan = hit = 0; hint = 0; siap = false; sesi++; buah.forEach(o => o.g.removeFromParent()); buah = []; UI.hitungSoal(q, i / Q.length, api);
+    if (i >= Q.length) return tamat(); q = Q[i]; first = true; makan = hit = 0; hint = 0; siap = sibuk = false; sesi++; buah.forEach(o => o.g.removeFromParent()); buah = []; UI.hitungSoal(q, i / Q.length, api);
     const n = q.j === 'suap' ? Math.min(12, q.n + 2 + (i & 1)) : q.j === 'berapa' ? q.n : q.j === 'tambah' ? q.a + q.b : q.j === 'kali' ? q.a * q.b : q.a;
     for (let k = 0; k < n; k++) { const p = q.j === 'kali' ? V((Math.floor(k / q.b) - (q.a - 1) / 2) * 1.05, .24, 2.5 + (k % q.b - (q.b - 1) / 2) * .92) : letak(k, n), jn = q.j === 'tambah' ? (k < q.a ? 0 : 2) : q.j === 'kali' ? Math.floor(k / q.b) % 3 : (i + (q.j === 'suap' ? 1 : 0)) % 3; taruh(jn, p, k * .05); }
     const s = sesi; await wait(.55 + n * .05); if (q.j === 'kurang') { suruh(); await wait(.9); for (let k = 0; k < q.b; k++) { if (s !== sesi) return; await suapkan(buah[buah.length - 1 - k]); } buah = buah.filter(o => o.ada); } else suruh(); if (s === sesi) siap = true;
@@ -31,10 +31,11 @@ SC.hitung = arg => {
   const api = {
     L, ulang: suruh,
     async cukup() { if (!siap || sibuk) return; if (makan === q.n) return benar(); first = false; A.no(); B.hop(); A.say('u_kurangbuah', .1, ...ucapAngka(q.n)); UI.hitungGoyang(); hint = 6; },
-    jawab(n) { if (!siap || sibuk) return false; if (n === q.n) { benar(); return true; } if (first) catat(q.kunci, false); first = false; A.no(); K.squash(.7); bantu(); return false; }
+    // null: belum waktunya, tombolnya tidak boleh ditandai apa-apa. Jawaban benar selalu diterima, juga saat buahnya sedang dihitung bersama
+    jawab(n) { if (!siap) return null; if (n === q.n) { sibuk = false; benar(); return true; } if (first) catat(q.kunci, false); first = false; A.no(); K.squash(.7); if (!sibuk) bantu(); return false; }
   };
   // salah menjawab: buahnya dihitung bersama, satu per satu, lalu anak menjawab lagi
-  async function bantu() { sibuk = true; const s = sesi; buah.forEach(o => { o.dihitung = false; }); hit = 0; const l = [...buah]; await wait(.4); for (const o of l) { if (s !== sesi) return; hitungkan(o); await wait(l.length > 10 ? .42 : .62); } sibuk = false; }
+  async function bantu() { sibuk = true; const s = sesi; buah.forEach(o => { o.dihitung = false; }); hit = 0; const l = [...buah]; await wait(.4); for (const o of l) { if (s !== sesi || !siap) return; hitungkan(o); await wait(l.length > 10 ? .42 : .62); } if (s === sesi) sibuk = false; }
   function hitungkan(o) { if (o.dihitung) return; o.dihitung = true; hit++; const n = hit; A.say(...ucapAngka(n)); A.nada('marimba', PENTA[(n - 1) % 11], .5); UI.angka(n, o.g.position.clone().add(V(0, .7, 0)), cam, false, String(n)); const y = o.p.y; tween(.35, e => { o.g.position.y = y + Math.sin(e * 3.14) * .6; o.g.rotation.y = e * 6.28; }, E.lin); FX.burst(o.g.position, 4, 0xffffff, 1.6, .08); }
   async function tamat() { UI.clearCard(); UI.latihanTutup(); B.mode = K.mode = 'cheer'; A.win(); FX.burst(V(0, 3, 0), 40, WARNA, 7); await wait(1.4); const r = bersih / Q.length; UI.end(L, dapat, r >= .8 ? 3 : r >= .5 ? 2 : 1); }
   const pos2 = p => { const s = p.clone().project(cam); return [(s.x + 1) / 2 * W, (1 - s.y) / 2 * H]; };

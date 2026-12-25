@@ -239,7 +239,7 @@ const UI = {
   hitungSoal(q, prog, api) {
     $('#card').innerHTML = `<button class="kata hitungan" aria-label="Dengar lagi"><b class="rumus">${q.j === 'suap' ? q.n : q.j === 'berapa' ? '?' : q.t + ' = ?'}</b>${q.j === 'suap' ? `<span class="titik10">${'<i></i>'.repeat(q.n)}</span>` : ''}<em>${IC.ear}</em></button>`; $('.kata').onclick = () => api.ulang();
     const l = $('#lat'); l.innerHTML = `<div class="maju"><i style="width:${prog * 100}%"></i></div><div class="soal hitung"><h3>${{ suap: 'Kasih buahnya, lalu ketuk Cukup', berapa: 'Ada berapa buahnya?', tambah: 'Jadi berapa semuanya?', kurang: 'Tinggal berapa?', kali: 'Jadi berapa semuanya?' }[q.j]}</h3>${q.j === 'suap' ? '<button class="besar" id="cukup">Cukup!</button>' : `<div class="opsi angka3">${q.op.map(n => `<button data-v="${n}">${n}</button>`).join('')}</div>`}</div>`;
-    if ($('#cukup')) $('#cukup').onclick = () => api.cukup(); l.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (b.classList.contains('tidak')) return; const ok = api.jawab(+b.dataset.v); if (ok) b.classList.add('ya'); else if (G.dbg().siap) b.classList.add('tidak'); });
+    if ($('#cukup')) $('#cukup').onclick = () => api.cukup(); l.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (b.classList.contains('tidak')) return; const ok = api.jawab(+b.dataset.v); if (ok) b.classList.add('ya'); else if (ok === false) b.classList.add('tidak'); });
   },
   // petunjuk singkat di tengah layar, misalnya saat menarik ikan
   aba(t) { const e = $('#tip'); if (e) e.innerHTML = t ? `<p class="aba">${t}</p>` : ''; },
