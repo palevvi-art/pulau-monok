@@ -36,6 +36,7 @@ npm run dev     # buka http://localhost:5173
 | `tests/temuan.py` | temuan user testing: ulangi, jalur lari, nama terlarang, suku kata aman, dan pindah alamat |
 | `tests/baru.py` | mengecek hitung, tamu, stiker, hafalan, rekaman, dan laporan |
 | `tests/main.py` | bot yang memainkan level otomatis (butuh Python dan Playwright) |
+| `tests/belang.py` | mencari permukaan yang berebut tampil (kedip belang) di semua layar, plus layar terberat |
 
 Menambah kata: isi `KATA` dan `BD` (model balok), lalu tambahkan rekaman suaranya.
 

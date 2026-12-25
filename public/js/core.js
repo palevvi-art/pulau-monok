@@ -57,7 +57,7 @@ const hariIni = () => { const d = new Date(); return d.getFullYear() + '-' + Str
 // urutkan pilihan: yang pernah salah dan sudah waktunya diulang didahulukan
 const perluUlang = k => { const s = S.stat[k], b = S.kotak[k]; if (!s) return .5; return (s[1] > s[0] ? 2 : 0) + (b && b[1] < Date.now() ? 1 : 0) + (b ? (5 - b[0]) * .1 : .4); };
 const pilihBelajar = (a, key, n) => shuffle(a).sort((x, y) => perluUlang(key(y)) - perluUlang(key(x))).slice(0, n);
-function addStar(n) { S.bintang += n; save(); const e = $('#stars b'); e.textContent = S.bintang; const p = $('#stars'); if (p.animate && performance.now() - popT > 180) { popT = performance.now(); p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], 300); } } let popT = 0;
+function addStar(n) { S.bintang += n; save(); const e = $('#stars b'); e.textContent = S.bintang; const p = $('#stars'); if (p.animate && performance.now() - popT > 180) { popT = performance.now(); p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], 300); } } let popT = 0;
 
 /* ---------- render ---------- */
 const LOW = new URLSearchParams(location.search).has('low');
@@ -99,7 +99,7 @@ function fit(cam) {
   cam.fov = Math.max(u.v || 45, Math.min(hv, 82)); cam.updateProjectionMatrix();
 }
 let ukT = 0; addEventListener('resize', () => { clearTimeout(ukT); ukT = setTimeout(() => { if (lebarL() !== W || Math.round(tinggiL() * bagianL()) !== H) size(); }, 80); });
-const mkCam = (h, v) => { const c = new THREE.PerspectiveCamera(50, 1, .1, 300); c.userData = { h, v }; return c; };
+const mkCam = (h, v) => { const c = new THREE.PerspectiveCamera(50, 1, .5, 300); /* jarak dekat .5, bukan .1: ketelitian kedalamannya lima kali lebih baik, penting di HP murah */ c.userData = { h, v }; return c; };
 
 /* ---------- bahan & bentuk ---------- */
 const bend = { value: 0 }; // lengkung dunia di Jalan Pelangi
@@ -139,20 +139,24 @@ class Vox {
   rb(x, y, z, w, h, d, c) { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) for (let k = 0; k < d; k++) { const e = ((i === 0 && !(this.sym && x === 0)) || i === w - 1) + (j === 0 || j === h - 1) + (k === 0 || k === d - 1); if (e < 2) this.set(x + i, y + j, z + k, c); } return this; }
   ell(cx, cy, cz, rx, ry, rz, c, f) { for (let x = Math.floor(cx - rx); x <= cx + rx; x++) for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let z = Math.floor(cz - rz); z <= cz + rz; z++) if (((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 + ((z + .5 - cz) / rz) ** 2 <= 1 && (!f || f(x, y, z))) this.set(x, y, z, c); return this; }
   geos(s, tanah) { // tanah: sisi bawah dan sisi belakang jauh tidak pernah terlihat, jadi tidak dibuat
-    const out = [[[], [], [], []], [[], [], [], []]], F = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], H = (x, y, z) => this.m.has(Vox.k(x, y, z)) ? 1 : 0;
+    // isi kisi disalin dulu ke larik rapat (bertepi kosong) supaya mencari tetangga cukup sekali baca memori
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; if (!this.m.size) return [null, null];
+    for (const k of this.m.keys()) { const x = k % 512, y = Math.floor(k / 512) % 512, z = Math.floor(k / 262144); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    const sx = x1 - x0 + 3, sy = y1 - y0 + 3, O = new Uint8Array(sx * sy * (z1 - z0 + 3)), D = [1, sx, sx * sy], ke = k => k % 512 - x0 + 1 + (Math.floor(k / 512) % 512 - y0 + 1) * D[1] + (Math.floor(k / 262144) - z0 + 1) * D[2]; for (const k of this.m.keys()) O[ke(k)] = 1;
+    const nf = [0, 0]; for (const [k, c] of this.m) { const o = ke(k), g = c >= NYALA ? 1 : 0; nf[g] += 6 - O[o + 1] - O[o - 1] - O[o + D[1]] - (tanah ? 1 : O[o - D[1]]) - O[o + D[2]] - O[o - D[2]]; }
+    const out = nf.map(n => n ? { P: new Float32Array(n * 12), N: new Float32Array(n * 12), C: new Float32Array(n * 12), I: n * 4 > 65535 ? new Uint32Array(n * 6) : new Uint16Array(n * 6), f: 0 } : null), W = new Map(), DU = [0, 1, 1, 0], DV = [0, 0, 1, 1], ao = [0, 0, 0, 0], p = [0, 0, 0];
     for (const [key, c0] of this.m) {
-      const x = key % 512 - 256, y = Math.floor(key / 512) % 512 - 256, z = Math.floor(key / 262144) - 256, g = c0 >= NYALA ? 1 : 0, [P, N, C, I] = out[g];
-      _c.set(c0 & 0xffffff); const n = g ? 1 : 1 + (((x * 73 ^ y * 151 ^ z * 283) & 7) - 3.5) * .011, cr = _c.r * n, cg = _c.g * n, cb = _c.b * n;
-      for (const f of F) {
-        if (H(x + f[0], y + f[1], z + f[2]) || (tanah && f[1] < 0)) continue; const a = f[0] ? 0 : f[1] ? 1 : 2, u = (a + 1) % 3, v = (a + 2) % 3, sg = f[a], b = P.length / 3, ao = [];
-        for (const [du, dv] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
-          const p = [x, y, z]; p[a] += sg > 0 ? 1 : 0; p[u] += du; p[v] += dv; P.push(p[0] * s, p[1] * s, p[2] * s); N.push(...f);
-          const q = [x + f[0], y + f[1], z + f[2]], q1 = [...q], q2 = [...q], q3 = [...q]; q1[u] += du ? 1 : -1; q2[v] += dv ? 1 : -1; q3[u] = q1[u]; q3[v] = q2[v]; const s1 = H(...q1), s2 = H(...q2), o = s1 && s2 ? 3 : s1 + s2 + H(...q3), l = g ? 1 : 1 - o * .15; ao.push(o); C.push(cr * l, cg * l, cb * l);
+      const o0 = ke(key), x = key % 512 - 256, y = Math.floor(key / 512) % 512 - 256, z = Math.floor(key / 262144) - 256, g = c0 >= NYALA ? 1 : 0, T = out[g]; let w = W.get(c0); if (!w) { _c.set(c0 & 0xffffff); W.set(c0, w = [_c.r, _c.g, _c.b]); } const n = g ? 1 : 1 + (((x * 73 ^ y * 151 ^ z * 283) & 7) - 3.5) * .011;
+      for (let f = 0; f < 6; f++) {
+        const a = f >> 1, sg = f & 1 ? -1 : 1, of = o0 + sg * D[a]; if (O[of] || (tanah && f === 3)) continue; const u = (a + 1) % 3, v = (a + 2) % 3, b = T.f * 4; let q = T.f * 12;
+        for (let e = 0; e < 4; e++, q += 3) {
+          const du = DU[e], dv = DV[e], A1 = du ? D[u] : -D[u], B1 = dv ? D[v] : -D[v]; p[0] = x; p[1] = y; p[2] = z; p[a] += sg > 0 ? 1 : 0; p[u] += du; p[v] += dv; T.P[q] = p[0] * s; T.P[q + 1] = p[1] * s; T.P[q + 2] = p[2] * s; T.N[q + a] = sg;
+          const s1 = O[of + A1], s2 = O[of + B1], o = s1 && s2 ? 3 : s1 + s2 + O[of + A1 + B1], l = (g ? 1 : 1 - o * .15) * n; ao[e] = o; T.C[q] = w[0] * l; T.C[q + 1] = w[1] * l; T.C[q + 2] = w[2] * l;
         }
-        const t = ao[0] + ao[2] > ao[1] + ao[3] ? [1, 2, 3, 1, 3, 0] : [0, 1, 2, 0, 2, 3]; if (sg < 0) t.reverse(); for (const i of t) I.push(b + i);
+        const t = ao[0] + ao[2] > ao[1] + ao[3] ? [1, 2, 3, 1, 3, 0] : [0, 1, 2, 0, 2, 3], r = T.f * 6; for (let e = 0; e < 6; e++) T.I[r + e] = b + t[sg < 0 ? 5 - e : e]; T.f++;
       }
     }
-    return out.map(([P, N, C, I]) => { if (!I.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); return g; });
+    return out.map(T => { if (!T) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(T.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(T.N, 3)); g.setAttribute('color', new THREE.BufferAttribute(T.C, 3)); g.setIndex(new THREE.BufferAttribute(T.I, 1)); return g; });
   }
 }
 const VM = bendy(new THREE.MeshLambertMaterial({ vertexColors: true })), VG = bendy(new THREE.MeshBasicMaterial({ vertexColors: true }));
@@ -297,7 +301,7 @@ let busy = false, paused = false;
 let teksLama = null; const contohTeks = () => { const o = mesh(geo('p1', () => new THREE.PlaneGeometry(1, 1)), bendy(new THREE.MeshBasicMaterial({ map: textTex('a'), transparent: true, depthWrite: false, fog: false })), 0, -50, 0, false), l = teksLama; teksLama = o.material; if (l) setTimeout(() => l.dispose(), 3000); return o; }; // bahan baru tiap adegan, karena jumlah lampunya berbeda
 // contoh tiap jenis bahan: tembus pandang, menyala, dan tulisan. Merakitnya bisa membekukan layar sampai satu detik di Windows, jadi dilakukan di balik tirai
 const bahanUmum = () => [kotak(.1, .1, .1, M(0xffffff, { transparent: true, opacity: .5 }), 0, -50, 0), kotak(.1, .1, .1, M(0xffffff), 0, -50, 0), kotak(.1, .1, .1, KACA, 0, -50, 0), vm('contohnyala', .1, v => v.box(0, 0, 0, 1, 1, 1, 0xffffff + NYALA)), contohTeks()], KACA = new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55 });
-const VERSI = '1.3.3'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
+const VERSI = '1.4'; // nomor yang terlihat pemain; samakan dengan versionName di android/app/build.gradle
 const SC = {}; // diisi peta, baca, nulis, ngaji, ucap, tanding, telur, taman, studio
 // acak urutan suku kata sampai deretannya tidak terbaca sebagai kata kasar
 const acakAman = (a, t = s => s) => { let o = a; for (let i = 0; i < 40; i++) { o = shuffle(a); if (!KataLarang.cek(o.map(t).join(''))) break; } return o; };
@@ -337,15 +341,17 @@ canvas.addEventListener('pointermove', e => {
 const up = e => { JARI.delete(e.pointerId); if (PT.cubit) { if (!JARI.size) PT.cubit = 0; return; } if (!PT.on || e.pointerId !== PT.id) return; PT.on = false; G && G.up && G.up(e.clientX, e.clientY, e.clientX - PT.x, e.clientY - PT.y); };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); addEventListener('blur', () => { PT.on = false; PT.cubit = 0; JARI.clear(); });
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (G && G.gulir && !busy && !paused) G.gulir(e.deltaY); }, { passive: false });
-/* Zoom halaman. Chrome Android punya setelan "paksa zoom" dan Safari iPhone mengabaikan larangan zoom, jadi tiap ketukan cepat
-   membuat seluruh layar membesar-mengecil. Ketukan kedua dan cubitan ditahan di sini; tombolnya tetap ditekan lewat click(). */
+/* Zoom halaman. Chrome Android punya setelan "paksa zoom" dan Safari iPhone mengabaikan larangan zoom, jadi ketukan bisa membuat
+   seluruh layar membesar-mengecil (terekam di HP asli: 5 persen tiap ketukan, bukan cuma ketukan cepat). Semua sentuhan ditahan sejak menempel,
+   kecuali di kolom isian dan daftar yang bisa digulir; tombolnya ditekan sendiri lewat click(). */
 (() => {
-  const L = new Map(), bebas = t => !!(t.closest && t.closest('input,textarea')), o = { passive: false, capture: true }; let t0 = 0, x0 = 0, y0 = 0;
-  document.addEventListener('touchstart', e => { const tahan = e.cancelable && !bebas(e.target) && (e.target === canvas || e.touches.length > 1); if (tahan) e.preventDefault(); if (e.touches.length === e.changedTouches.length) L.clear(); for (const q of e.changedTouches) L.set(q.identifier, [q.clientX, q.clientY, tahan]); }, o);
+  const L = new Map(), bebas = t => !!(t.closest && t.closest('input,textarea')), o = { passive: false, capture: true }; let tk = null; const lepas = () => { if (tk) tk.classList.remove('tekan'); tk = null; };
+  const gulir = t => { for (let e = t; e && e !== document.body && e.nodeType === 1; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) { const s = getComputedStyle(e); if (/auto|scroll/.test(s.overflowY + s.overflowX)) return true; } return false; };
+  document.addEventListener('touchstart', e => { const tahan = e.cancelable && !bebas(e.target) && (e.touches.length > 1 || e.target === canvas || !gulir(e.target)); lepas(); tk = e.touches.length === 1 && e.target.closest ? e.target.closest('button') : null; if (tk) tk.classList.add('tekan'); if (!bebas(e.target) && document.activeElement && bebas(document.activeElement)) document.activeElement.blur(); if (tahan) e.preventDefault(); if (e.touches.length === e.changedTouches.length) L.clear(); for (const q of e.changedTouches) L.set(q.identifier, [q.clientX, q.clientY, tahan]); }, o);
   document.addEventListener('touchmove', e => { if (e.cancelable && e.touches.length > 1) e.preventDefault(); }, o);
   document.addEventListener('touchend', e => { for (const q of e.changedTouches) {
-    const s = L.get(q.identifier), n = performance.now(); L.delete(q.identifier); if (!s || Math.hypot(q.clientX - s[0], q.clientY - s[1]) > 16) continue;
-    const cepat = n - t0 < 450 && Math.hypot(q.clientX - x0, q.clientY - y0) < 120; t0 = n; x0 = q.clientX; y0 = q.clientY; if (bebas(q.target) || q.target === canvas || !(cepat || s[2]) || !e.cancelable) continue;
+    const s = L.get(q.identifier); lepas(); L.delete(q.identifier); if (!s || Math.hypot(q.clientX - s[0], q.clientY - s[1]) > 16) continue;
+    if (bebas(q.target) || q.target === canvas || !e.cancelable) continue;
     e.preventDefault(); const b = q.target.closest && q.target.closest('button,a,label') || q.target; if (b.isConnected && b.click) b.click();
   } }, o);
 })();

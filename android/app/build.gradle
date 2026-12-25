@@ -7,8 +7,8 @@ android {
         applicationId 'id.monoland.app' // tidak bisa diganti lagi setelah terbit di Play Store
         minSdk 26
         targetSdk 36
-        versionCode 7      // naikkan satu setiap kali mengunggah versi baru
-        versionName '1.3.3'
+        versionCode 8      // naikkan satu setiap kali mengunggah versi baru
+        versionName '1.4'
     }
     // berkas game diambil langsung dari folder public, jadi versi web dan Android selalu sama
     sourceSets { main { assets.srcDirs = ['../../public'] } }
